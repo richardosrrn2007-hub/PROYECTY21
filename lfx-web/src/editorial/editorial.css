@@ -114,6 +114,8 @@
 .ed-out__card { position: relative; display: block; height: calc(var(--u) * 196); border-radius: 12px; overflow: hidden }
 .ed-out__card img { width: 100%; height: 100%; object-fit: cover; object-position: 62% 45%; transform: scale(1.3); transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) }
 .ed-out__card:hover img { transform: scale(1.42) }
+.ed-out__card--res img { object-position: 50% 40%; transform: scale(1.05) }
+.ed-out__card--res:hover img { transform: scale(1.12) }
 .ed-out__go {
   position: absolute; right: 10px; bottom: 10px; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%;
   background: rgba(255, 255, 255, 0.3); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); color: #fff; transition: transform 0.4s;
@@ -209,7 +211,9 @@
 .ed-card__num { font: 600 calc(var(--u) * 43)/1 var(--sans); letter-spacing: -0.03em }
 .ed-card__num small { font-size: 0.45em; color: inherit; opacity: 0.6; margin-left: 4px }
 .ed-card__lbl { margin-top: 6px; font: 500 13px/1.3 var(--sans); opacity: 0.75 }
-.ed-laurel { width: 110px; height: 110px; margin: auto auto 10px; color: #cfcfcf }
+.ed-proof { display: block; margin: 14px 0 12px; height: 150px; border-radius: 10px; overflow: hidden; flex: 1 }
+.ed-proof img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 4%; display: block; transition: transform .8s cubic-bezier(.2,.8,.2,1) }
+.ed-card--dark:hover .ed-proof img { transform: scale(1.04) }
 .ed-card__note { font: 400 12px/1.4 var(--sans); color: #9a9a9a }
 
 /* ---------------------------------------------------------------- PHONE */

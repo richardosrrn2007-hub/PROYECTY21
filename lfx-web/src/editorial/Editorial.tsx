@@ -177,14 +177,14 @@ export function EditorialHero() {
         </p>
         <div className="ed-out rise">
           <p>
-            Nuevo
+            Semana VIP
             <br />
-            <b>Trading Institucional</b>
+            <b>9 de 10 operaciones a favor</b>
             <br />
-            <em>[29 clases]</em>
+            <em>[hasta +840 pips]</em>
           </p>
-          <a className="ed-out__card" href="#clases">
-            <img src="./fotos/lingotes.webp" alt="Lingotes de oro" />
+          <a className="ed-out__card ed-out__card--res" href="#resultados">
+            <img src="./comunidad/resultados-semana.webp" alt="Resultados semanales de la Comunidad VIP LFX publicados en Telegram" />
             <span className="ed-out__go">
               <ArrowUpRight />
             </span>
@@ -315,7 +315,7 @@ export function TrustPanel() {
     return () => io.disconnect();
   }, []);
   const c45 = useCount(45, seen);
-  const c900 = useCount(900, seen);
+  const c900 = useCount(2965, seen);
   return (
     <section className="ed-black ed-trust-wrap">
       <div ref={ref} className={`ed-trust${seen ? ' seen' : ''}`}>
@@ -355,25 +355,14 @@ export function TrustPanel() {
           </a>
           <a className="ed-card ed-card--dark" href="#resultados">
             <p className="ed-card__num">
-              +{c900}
-              <small>pips</small>
+              +{c900.toLocaleString('en-US')}
+              <small>USDT</small>
             </p>
-            <p className="ed-card__lbl">NAS100 · TP máximo alcanzado</p>
-            <svg className="ed-laurel" viewBox="0 0 120 120" aria-hidden="true">
-              <g fill="none" stroke="currentColor" strokeWidth="1.3">
-                <path d="M60 104c-22-6-36-24-36-46" />
-                <path d="M60 104c22-6 36-24 36-46" />
-                {[0, 1, 2, 3, 4].map((k) => (
-                  <g key={k}>
-                    <ellipse cx={30 + k * 2} cy={88 - k * 13} rx="7" ry="3.2" transform={`rotate(${-50 + k * 12} ${30 + k * 2} ${88 - k * 13})`} />
-                    <ellipse cx={90 - k * 2} cy={88 - k * 13} rx="7" ry="3.2" transform={`rotate(${50 - k * 12} ${90 - k * 2} ${88 - k * 13})`} />
-                  </g>
-                ))}
-              </g>
-              <text x="60" y="56" textAnchor="middle" fontSize="8.5" fill="currentColor" letterSpacing="1">SEÑAL</text>
-              <text x="60" y="68" textAnchor="middle" fontSize="8.5" fill="currentColor" letterSpacing="1">VERIFICADA</text>
-            </svg>
-            <p className="ed-card__note">Resultado publicado en el canal de índices de la comunidad.</p>
+            <p className="ed-card__lbl">Retiro recibido en Binance</p>
+            <span className="ed-proof">
+              <img src="./resultados/retiro-binance.webp" alt="Comprobante de depósito de 2,965.04 USDT completado en Binance el 22 de noviembre de 2026" />
+            </span>
+            <p className="ed-card__note">Comprobante del 22 de noviembre de 2026. Dirección y Txid ocultos.</p>
           </a>
           <div className="ed-card ed-card--photo">
             <img src="./fotos/perfil-azul.webp" alt="Miembro de la Comunidad LFX" />
