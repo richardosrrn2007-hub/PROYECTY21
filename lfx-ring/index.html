@@ -199,6 +199,13 @@ body.intro .scene,body.intro .fx,body.intro .grainL{opacity:0}
 .foot nav{display:flex;gap:18px;font:400 13px/1 var(--mono);letter-spacing:.08em;color:var(--ink-soft)}
 .foot nav a:hover{color:var(--ink)}
 .foot small{flex-basis:100%;font:400 12px/1.5 var(--sans);color:var(--ink-muted)}
+.vid{position:relative;margin-top:28px;max-width:1100px;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#000;box-shadow:0 0 0 1px var(--line),0 40px 80px -40px rgba(0,0,0,.8)}
+.vid video{width:100%;height:100%;display:block;object-fit:cover}
+.vplay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:14px;background:linear-gradient(transparent 40%,rgba(5,9,12,.55));color:#fff;font:400 14px/1 var(--mono);letter-spacing:.06em}
+.vplay span{display:grid;place-items:center;width:72px;height:72px;border-radius:50%;background:var(--accent);color:#1A1205;font-size:22px;padding-left:4px;transition:transform .4s var(--ease)}
+.vplay:hover span{transform:scale(1.08)}
+.vid.playing .vplay{display:none}
+@media (max-width:820px){.vplay{flex-direction:column;gap:10px;font-size:12px}.vplay span{width:58px;height:58px}}
 .lb{position:fixed;inset:0;z-index:300;display:grid;place-items:center;padding:4vh 4vw;background:rgba(5,9,12,.9);backdrop-filter:blur(6px)}
 .lb img{max-height:86vh;max-width:100%;border-radius:12px}
 .lb button{position:fixed;top:16px;right:16px;width:48px;height:48px;border-radius:50%;background:var(--ink);color:var(--paper);font-size:22px}
@@ -284,6 +291,15 @@ body.intro .scene,body.intro .fx,body.intro .grainL{opacity:0}
       </div>
     </form>
   </div>
+
+  <section class="sec" aria-labelledby="vh">
+    <h2 id="vh">Así es por dentro.</h2>
+    <p>Leo te enseña la plataforma en un minuto: sesiones en vivo, gestión de riesgo, clases y audiolibros.</p>
+    <div class="vid">
+      <video id="vid" src="assets/video/lfx-por-dentro.mp4" poster="assets/video/poster.jpg" preload="none" playsinline></video>
+      <button class="vplay" id="vplay" type="button" aria-label="Reproducir el video"><span>▶</span>Ver el recorrido · 57 s</button>
+    </div>
+  </section>
 
   <section class="sec" aria-labelledby="th">
     <h2 id="th">Lo que dicen los alumnos.</h2>
@@ -578,7 +594,7 @@ const setOdo = (v) => {
 };
 setOdo(0);
 const cap = 'CARGANDO LA COMUNIDAD';
-[...cap].forEach((ch, i) => setTimeout(() => ($('#lcap').textContent += ch), 350 + i * 45));
+[...cap].forEach((ch, i) => setTimeout(() => { const l = $('#lcap'); if (l) l.textContent += ch; }, 350 + i * 45));
 
 let loaded = 0, shown = 0;
 const urls = SITES.map((s) => s.src).concat(['assets/oro.webp']);
@@ -636,6 +652,7 @@ function show(which, push = true) {
   v.classList.remove('enter'); void v.offsetWidth; v.classList.add('enter');
   $$('.links a').forEach((a) => a.toggleAttribute('aria-current', a.dataset.go === which) || a.setAttribute('aria-current', a.dataset.go === which ? 'page' : 'false'));
   $$('.links a').forEach((a) => (a.dataset.go === which ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
+  if (home && window.__vid) window.__vid.pause();
   if (push) history.pushState({ v: which }, '', home ? '#inicio' : '#formato');
   scrollTo(0, 0);
   if (!home) { vb.classList.remove('go'); requestAnimationFrame(() => requestAnimationFrame(() => vb.classList.add('go'))); }
@@ -685,6 +702,11 @@ addEventListener('scroll', () => {
   rowEls[0].style.transform = `translateX(${x - 1200}px)`;
   rowEls[1].style.transform = `translateX(${-(x - 200)}px)`;
 }, { passive: true });
+
+/* ---------------- video ---------------- */
+const vid = $('#vid'), vplay = $('#vplay'); window.__vid = vid;
+vplay.addEventListener('click', () => { vid.parentElement.classList.add('playing'); vid.controls = true; vid.play(); });
+vid.addEventListener('play', () => vid.parentElement.classList.add('playing'));
 
 /* ---------------- lightbox ---------------- */
 function openLb(src, alt) {
