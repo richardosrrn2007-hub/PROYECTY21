@@ -10,6 +10,7 @@ import {
 } from './sections/Sections';
 import './sections/sections.css';
 import { AcademySection, ServicesIndex } from './sections/Showcase';
+import { RingSection } from './sections/Ring';
 
 /* Editorial monochrome page: grey hero with the trader photo, black manifesto,
    the gold pour band, the trust panel, then the content sections on black. */
@@ -17,6 +18,9 @@ export default function App() {
   return (
     <main style={{ overflowX: 'clip', background: '#000' }}>
       <EditorialHero />
+      <div className="clean">
+        <RingSection />
+      </div>
       <Statement />
       <GoldBand />
       <TrustPanel />
