@@ -353,6 +353,10 @@ h2.hero-heading{background:none!important;-webkit-text-fill-color:#f2f2f2!import
 .lfx-glass::before{display:none!important}
 .lfx-intro__play{background:#111!important;border-color:rgba(255,255,255,.18)!important}
 #lfx-academy a.backdrop-blur-xl{background:#f2f2f2!important;color:#0a0a0a!important;border:0!important}
+
+/* video-filled logo: the live-type letters stay for layout and readers, the canvas paints them */
+.lfx-vlogo{position:absolute;pointer-events:none;filter:drop-shadow(0 .02em .03em rgba(10,10,40,.25))}
+.ed-title .lfx-word.lfx-vid-on i{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important}
 </style></head>
   <body>
     <div id="root"></div>
@@ -757,6 +761,38 @@ accent();setTimeout(accent,1500);setTimeout(accent,4000);
    const w=document.createElement('span');w.className='lfx-word';w.setAttribute('aria-hidden','true');w.innerHTML='<i data-l="L">L</i><i data-l="F">F</i><i data-l="X">X</i>';
    if(!img.closest('.ed-title'))w.style.fontSize=Math.round(h*1.05)+'px';img.classList.add('lfx-logo-img');img.after(w);RM?w.classList.add('is-in'):io.observe(w)});
  swap();setTimeout(swap,1500);setTimeout(swap,4000)}
+// Gold Standard on the hero logo: Leo's video shows through the letters; each letter's lid lifts upward, L then F then X
+ready('.ed-title .lfx-word',word=>{if(RM||word.dataset.vid)return;word.dataset.vid=1;
+  const box=word.parentElement;box.style.position='relative';
+  const cv=document.createElement('canvas');cv.className='lfx-vlogo';cv.setAttribute('aria-hidden','true');box.appendChild(cv);
+  const v=document.createElement('video');Object.assign(v,{src:'video/lfx-intro-loop.mp4',muted:true,loop:true,playsInline:true,preload:'auto'});v.setAttribute('muted','');
+  const ctx=cv.getContext('2d');const TINT=['rgba(255,255,255,.3)','rgba(31,123,255,.5)','rgba(138,43,255,.5)'];
+  let L=[],W=0,H=0,dpr=1,t0=0,run=false;
+  const measure=()=>{const r=word.getBoundingClientRect(),br=box.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;
+    Object.assign(cv.style,{left:(r.left-br.left)+'px',top:(r.top-br.top)+'px',width:W+'px',height:H+'px'});cv.width=W*dpr;cv.height=H*dpr;
+    const cs=getComputedStyle(word);L=[...word.children].map(i=>{const q=i.getBoundingClientRect();return{x:q.left-r.left,w:q.width,ch:i.textContent}});L.font=cs.fontWeight+' '+cs.fontSize+' Archivo';L.size=parseFloat(cs.fontSize)};
+  const QUART=x=>x<.5?8*x**4:1-(-2*x+2)**4/2;
+  const SOLID=['#ffffff','#1f7bff','#8a2bff'],off=document.createElement('canvas'),oc=off.getContext('2d');
+  const letter=(c,l,base,sk)=>{c.save();c.translate(l.x+sk*base,0);c.transform(1,0,-sk,1,0,0);c.fillText(l.ch,0,base);c.restore()};
+  const draw=now=>{if(!run)return;if(!t0)t0=now;const el=(now-t0)/1000;
+    if(off.width!==cv.width){off.width=cv.width;off.height=cv.height}
+    ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+    const sk=Math.tan(16*Math.PI/180),base=H*.86;
+    L.forEach((l,i)=>{const c=el%12,d=i*.14,k=QUART(Math.min(1,Math.max(0,c-.4-d)))-QUART(Math.min(1,Math.max(0,c-6.4-d)));// cycle: lid lifts, video plays ~5 s, lid drops back to the solid colours
+      // 1) the letter in its solid brand colour
+      ctx.font=L.font;try{ctx.fontStretch='ultra-expanded'}catch(e){}ctx.fillStyle=SOLID[i];letter(ctx,l,base,sk);
+      if(k<=0)return;
+      // 2) the video inside the same letter, revealed from the bottom up (the lid lifts), tinted with the letter colour
+      oc.setTransform(dpr,0,0,dpr,0,0);oc.globalCompositeOperation='source-over';oc.clearRect(0,0,W,H);
+      oc.font=L.font;try{oc.fontStretch='ultra-expanded'}catch(e){}oc.fillStyle='#000';
+      oc.save();oc.beginPath();oc.rect(0,H*(1-k),W,H*k+2);oc.clip();letter(oc,l,base,sk);oc.restore();
+      oc.globalCompositeOperation='source-in';
+      if(v.readyState>=2){const s=Math.max(W/v.videoWidth,H/v.videoHeight)*1.15,vw=v.videoWidth*s,vh=v.videoHeight*s;oc.drawImage(v,(W-vw)/2,(H-vh)/2,vw,vh)}
+      oc.globalCompositeOperation='source-atop';oc.fillStyle=TINT[i];oc.fillRect(0,0,W,H);
+      ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(off,0,0);ctx.setTransform(dpr,0,0,dpr,0,0)});
+    requestAnimationFrame(draw)};
+  document.fonts.ready.then(()=>{measure();addEventListener('resize',measure);
+    new IntersectionObserver(([e])=>{if(e.isIntersecting){word.classList.add('lfx-vid-on');v.play().catch(()=>{});if(!run){run=true;t0=0;requestAnimationFrame(draw)}}else{run=false;v.pause()}},{threshold:.3}).observe(box)})});
 })();
 </script></body>
 </html>
