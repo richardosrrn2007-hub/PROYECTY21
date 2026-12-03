@@ -358,6 +358,19 @@ h2.hero-heading{background:none!important;-webkit-text-fill-color:#f2f2f2!import
 .lfx-vlogo{position:absolute;pointer-events:none;filter:drop-shadow(0 .02em .03em rgba(10,10,40,.25))}
 .ed-title .lfx-word.lfx-vid-on i{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important}
 .lfx-shot{width:auto}.lfx-shot img{display:block;max-height:86svh;max-width:94vw;border-radius:14px}
+
+/* motion pass + review fixes */
+.signal-card{transition:transform .5s cubic-bezier(.16,1,.3,1)}
+.faq-a{animation:lfx-faq .5s cubic-bezier(.16,1,.3,1)}
+@keyframes lfx-faq{from{opacity:0;transform:translateY(-8px)}}
+.btn-ed svg,.ed-bar svg:last-child,.lfx-close__cta a svg{transition:transform .35s cubic-bezier(.16,1,.3,1)}
+.btn-ed:hover svg,.ed-bar:hover svg:last-child,.lfx-close__cta a:hover svg{transform:translate(3px,-3px)}
+.lfx-kb+.bg-black\/60{background:rgba(0,0,0,.4)}
+#faq .risk{display:none}
+@media(min-width:900px){.ring-lens{scale:1.45}.ring-sec .tour-vid{display:flex;justify-content:center}.ring-sec .tour-vid__player{width:min(880px,100%)}}
+@media(max-width:700px){.ed-hero .ed-logos{display:none}.results-sec .nav-btn{display:none}}
+@media(prefers-reduced-motion:reduce){.faq-a{animation:none}.signal-card,.btn-ed svg{transition:none}}
+.lfx-kb img{filter:blur(1.5px) brightness(1.4) saturate(1.1)}
 </style></head>
   <body>
     <div id="root"></div>
@@ -806,6 +819,22 @@ ready('.results-sec .track',tr=>{const tpl=tr.querySelector('.phone');if(!tpl)re
         d.querySelector('button').onclick=()=>d.close();d.addEventListener('click',e=>{e.target===d&&d.close()})}
       const im=d.querySelector('img');im.src=i.src;im.alt=t;d.showModal()};
     tr.appendChild(b)})});
+// motion pass: numbers count up, blocks enter one by one, gold photo zooms with scroll, signal cards tilt to the cursor
+const EASE='cubic-bezier(.16,1,.3,1)';
+const onView=(els,fn,th)=>{const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);fn(e.target)}}),{threshold:th});els.forEach(e=>io.observe(e))};
+const countUp=el=>{const n=el.firstChild;if(!n||n.nodeType!==3)return;const to=parseInt(n.data,10);if(!(to>0))return;n.data='0';const t0=performance.now();
+  const step=t=>{const k=Math.min(1,(t-t0)/1400);n.data=String(Math.round(to*(1-Math.pow(1-k,3))));if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)};
+const stagger=(par,kids)=>ready(par,()=>document.querySelectorAll(par).forEach(p=>{const cs=[...p.querySelectorAll(kids)];if(!cs.length)return;cs.forEach(c=>c.style.opacity=0);
+  onView([p],()=>cs.forEach((c,i)=>{c.animate([{opacity:0,transform:'translateY(28px)'},{opacity:1,transform:'none'}],{duration:900,delay:i*120,easing:EASE,fill:'backwards'});c.style.opacity=''}),.15)}));
+if(!RM){
+  ready('.ed-stats__num',()=>onView([...document.querySelectorAll('.ed-stats .ed-big, .ed-stats .ed-stats__num')],countUp,.4));
+  stagger('.ed-trust__cards','.ed-card');stagger('.lfx-row4','li');stagger('.signals-sec ol, .signals-sec ul','.signal-card');stagger('.faq-list','.faq-item');
+  ready('.ed-gold__frame img',img=>{const fr=img.closest('.ed-gold__frame');fr.style.overflow='hidden';let t=0;
+    const f=()=>{t=0;const r=fr.getBoundingClientRect(),p=Math.min(1,Math.max(0,(innerHeight-r.top)/(innerHeight+r.height)));img.style.transform=`scale(${(1.16-p*.16).toFixed(3)})`};
+    addEventListener('scroll',()=>{t||(t=requestAnimationFrame(f))},{passive:true});f()});
+  if(matchMedia('(hover:hover) and (pointer:fine)').matches)ready('.signal-card',()=>document.querySelectorAll('.signal-card').forEach(c=>{
+    c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform=`perspective(900px) rotateY(${(x*10).toFixed(2)}deg) rotateX(${(-y*8).toFixed(2)}deg) translateY(-4px)`});
+    c.addEventListener('pointerleave',()=>{c.style.transform=''})}))}
 })();
 </script></body>
 </html>
