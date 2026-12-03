@@ -313,6 +313,25 @@ body.lfx-cta-visible .vip-float{opacity:0;translate:0 16px;pointer-events:none}
 /* clean logo has its own edges: drop the old edge fade and the light sweep (it washed the letters on the light cover) */
 .ed-title__lfx img{-webkit-mask:none!important;mask:none!important}
 .ed-title__lfx.lt-logo::after{display:none}
+
+/* LFX logo as live type: solid brand colours, crisp at any size, letters animate */
+.lfx-word{display:inline-flex;align-items:baseline;font:900 1em/.86 Archivo,var(--display);font-stretch:125%;letter-spacing:-.065em;transform:skewX(-16deg);white-space:nowrap;padding:0 .14em 0 .06em;user-select:none}
+.lfx-word i{font-style:normal;display:inline-block;--s:0 .03em .05em rgba(10,10,40,.28)}
+.lfx-word i:nth-child(1){color:#fff;--g:rgba(170,190,255,.6)}
+.lfx-word i:nth-child(2){color:#1f7bff;--g:rgba(47,123,255,.6)}
+.lfx-word i:nth-child(3){color:#8a2bff;--g:rgba(150,60,255,.6)}
+.lfx-word i{text-shadow:var(--s)}
+.lfx-word:not(.is-in) i{opacity:0}
+.lfx-word.is-in i{animation:lfx-l-in 1s cubic-bezier(.16,1,.3,1) both,lfx-l-glow 4s ease-in-out 1.4s infinite}
+.lfx-word.is-in i:nth-child(2){animation-delay:.12s,1.7s}.lfx-word.is-in i:nth-child(3){animation-delay:.24s,2s}
+@keyframes lfx-l-in{from{opacity:0;transform:translateY(.35em)}to{opacity:1;transform:none}}
+@keyframes lfx-l-glow{0%,100%{text-shadow:var(--s)}50%{text-shadow:var(--s),0 0 .035em var(--g),0 0 .09em var(--g)}}
+.lfx-word:hover i{transform:translateY(-.04em);transition:transform .3s}
+.ed-title .lfx-word{font-size:clamp(110px,11.5vw,175px)}
+@media (max-width:760px){.ed-title .lfx-word{font-size:clamp(84px,24vw,112px)}}
+.ed-title__lfx.lt-logo img,.lfx-logo-img{display:none!important}
+.ed-title__lfx.lt-logo{transform:none!important}
+@media (prefers-reduced-motion:reduce){.lfx-word i,.lfx-word{animation:none!important;opacity:1!important}}
 </style></head>
   <body>
     <div id="root"></div>
@@ -711,6 +730,12 @@ accent();setTimeout(accent,1500);setTimeout(accent,4000);
  const bar=document.createElement('div');bar.className='lfx-progress';bar.setAttribute('aria-hidden','true');document.body.appendChild(bar);let t=0;
  const f=()=>{t=0;const p=scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight),r=document.documentElement.style;r.setProperty('--lfx-a1',mix(p*.85));r.setProperty('--lfx-a2',mix(p*.85+.3));bar.style.transform=`scaleX(${p.toFixed(4)})`};
  addEventListener('scroll',()=>{t||(t=requestAnimationFrame(f))},{passive:true});f()}
+// the LFX logo becomes live type everywhere it appears (hero, plate, footer); letters enter when seen
+{const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('is-in');io.unobserve(e.target)}}),{threshold:.4});
+ const swap=()=>document.querySelectorAll('img[alt="LFX"]:not(.lfx-logo-img)').forEach(img=>{const h=img.getBoundingClientRect().height||parseFloat(getComputedStyle(img).height)||40;
+   const w=document.createElement('span');w.className='lfx-word';w.setAttribute('aria-hidden','true');w.innerHTML='<i data-l="L">L</i><i data-l="F">F</i><i data-l="X">X</i>';
+   if(!img.closest('.ed-title'))w.style.fontSize=Math.round(h*1.05)+'px';img.classList.add('lfx-logo-img');img.after(w);RM?w.classList.add('is-in'):io.observe(w)});
+ swap();setTimeout(swap,1500);setTimeout(swap,4000)}
 })();
 </script></body>
 </html>
