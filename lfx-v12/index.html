@@ -332,6 +332,27 @@ body.lfx-cta-visible .vip-float{opacity:0;translate:0 16px;pointer-events:none}
 .ed-title__lfx.lt-logo img,.lfx-logo-img{display:none!important}
 .ed-title__lfx.lt-logo{transform:none!important}
 @media (prefers-reduced-motion:reduce){.lfx-word i,.lfx-word{animation:none!important;opacity:1!important}}
+
+/* De-AI pass (Haiku inventory): no fake colours, no dots, no glass, no glows */
+.lfx-acc,.lfx-cycle em,#lfx-academy .lfx-shiny{background:none!important;-webkit-text-fill-color:currentColor!important;color:inherit!important;padding-right:.04em}
+.ed-gold .lfx-acc{-webkit-text-fill-color:#e7b744!important;color:#e7b744!important}
+.lfx-kick,.sc-kicker,#lfx-academy p.uppercase{color:#8d8d93!important}
+.ed-gold .lfx-kick{color:#e7b744!important}
+.lfx-progress{display:none}
+h2.hero-heading{background:none!important;-webkit-text-fill-color:#f2f2f2!important;color:#f2f2f2!important}
+.ring-legend button{border:0!important;background:none!important;padding:6px 0!important;margin-left:18px;border-radius:0!important;font:500 12px/1 var(--mono)!important;letter-spacing:.12em;text-transform:uppercase;color:#8d8d93!important;min-height:44px}
+.ring-legend button>*:not(:last-child),.ring-legend button::before,.ring-legend button i{display:none!important}
+.ring-legend button[aria-pressed="true"],.ring-legend button.on,.ring-legend button:hover{color:#f2f2f2!important;text-decoration:underline;text-underline-offset:6px}
+.lfx-word i,.lfx-word.is-in i{text-shadow:none!important}
+.lfx-word.is-in i{animation:lfx-l-in 1s cubic-bezier(.16,1,.3,1) both!important}
+.lfx-word.is-in i:nth-child(2){animation-delay:.12s!important}.lfx-word.is-in i:nth-child(3){animation-delay:.24s!important}
+.lfx-chips{display:none!important}
+.lfx-close__pill{background:none!important;border:0!important;backdrop-filter:none!important;box-shadow:none!important;padding:0!important;font:500 12px/1 var(--mono)!important;letter-spacing:.14em;text-transform:uppercase;color:#8d8d93!important}
+.lfx-close__pill i,.lfx-close__pill::before{display:none!important}
+.lfx-glass,.lfx-intro__play,#lfx-academy a.backdrop-blur-xl{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important}
+.lfx-glass::before{display:none!important}
+.lfx-intro__play{background:#111!important;border-color:rgba(255,255,255,.18)!important}
+#lfx-academy a.backdrop-blur-xl{background:#f2f2f2!important;color:#0a0a0a!important;border:0!important}
 </style></head>
   <body>
     <div id="root"></div>
@@ -662,9 +683,9 @@ ready('footer.footer',ft=>{
   for(let i=0;i<2600;i++){const y=1-2*(i+.5)/2600,r=Math.sqrt(1-y*y),t=i*2.399963;pts.push([Math.cos(t)*r,y,Math.sin(t)*r])}
   const size=()=>{const d=Math.min(devicePixelRatio||1,2);w=cv.clientWidth;h=cv.clientHeight;cv.width=w*d;cv.height=h*d;ctx.setTransform(d,0,0,d,0,0)};size();addEventListener('resize',size);
   const draw=()=>{ctx.clearRect(0,0,w,h);const R=Math.max(w*.6,520),cx=w/2,cy=h+R*.45,ca=Math.cos(a),sa=Math.sin(a),ct=Math.cos(-.35),st=Math.sin(-.35);
-    const gr=ctx.createRadialGradient(cx,cy,R*.9,cx,cy,R*1.25);gr.addColorStop(0,'rgba(80,110,255,0)');gr.addColorStop(.25,'rgba(110,90,255,.35)');gr.addColorStop(1,'transparent');ctx.fillStyle=gr;ctx.fillRect(0,0,w,h);
+    const gr=ctx.createRadialGradient(cx,cy,R*.9,cx,cy,R*1.25);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.25,'rgba(255,255,255,.06)');gr.addColorStop(1,'transparent');ctx.fillStyle=gr;ctx.fillRect(0,0,w,h);
     for(const [x,y,z] of pts){const X=x*ca+z*sa,Z=-x*sa+z*ca,Y=y*ct-Z*st,Z2=y*st+Z*ct;if(Z2<-.15)continue;const px=cx+X*R,py=cy-Y*R;if(py>h||py<0)continue;
-      const rim=1-Math.abs(Z2);ctx.fillStyle=rim>.75?(X<0?`rgba(90,140,255,${.35+rim*.5})`:`rgba(150,100,255,${.35+rim*.5})`):`rgba(235,238,255,${.12+Z2*.5})`;ctx.fillRect(px,py,1.4,1.4)}
+      const rim=1-Math.abs(Z2);ctx.fillStyle=`rgba(235,235,240,${rim>.75?.25+rim*.35:.1+Z2*.45})`;ctx.fillRect(px,py,1.4,1.4)}
     if(!RM)a+=.0018;vis&&!RM&&requestAnimationFrame(draw)};
   new IntersectionObserver(([e])=>{vis=e.isIntersecting;vis&&requestAnimationFrame(draw)}).observe(cv);
   watchCtas();
