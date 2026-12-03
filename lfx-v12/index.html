@@ -753,8 +753,8 @@ ready('.lfx-cycle',c=>{const W=['un plan.','disciplina.','gestión de riesgo.','
 // LFX logo: feed its own image to the sweep mask, and tilt it toward the cursor
 ready('.ed-title__lfx.lt-logo img',img=>{img.closest('h1')?.setAttribute('aria-label','LFX');const w=img.parentElement;w.style.setProperty('--lfx-logo',`url("${img.currentSrc||img.src}")`);
 });
-// Leo's photo turns his head with the scroll: 60 still frames swapped by scroll (works on iPhone, unlike seeking a video)
-ready('.ed-photo img',img=>{const hero=img.closest('.ed-hero');const N=60,src=i=>'video/giro/'+String(i+1).padStart(2,'0')+'.webp';
+// Leo's photo turns his head with the scroll: 121 still frames (12 fps, full 810x1080) swapped by scroll (works on iPhone, unlike seeking a video)
+ready('.ed-photo img',img=>{const hero=img.closest('.ed-hero');const N=121,src=i=>'video/giro/'+String(i+1).padStart(3,'0')+'.webp';
   img.src=src(0);img.style.objectPosition='50% 20%';if(RM)return;
   const pre=[];for(let i=0;i<N;i++){const im=new Image();im.src=src(i);pre.push(im)}
   let t=0,cur=0;const f=()=>{t=0;const r=hero.getBoundingClientRect(),p=Math.min(1,Math.max(0,-r.top/(r.height*.45)));const k=Math.round(p*(N-1));
