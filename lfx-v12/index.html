@@ -437,6 +437,15 @@ body{padding-bottom:92px}
 .results-sec,.signals-sec,.testimonials-sec,.faq{background:transparent!important}
 main,.clean{background:radial-gradient(60% 30% at 50% 0%,rgba(255,255,255,.04),transparent 70%),#0a0a0c!important}
 @media(min-width:1030px){.lfx-testi figure:last-child:nth-child(odd){grid-column:1/-1}}
+/* founder photo is 3:4 */
+.lfx-about__card img{aspect-ratio:3/4;object-position:50% 30%}
+/* testimonials: one row of tall cards you swipe through */
+.testimonials-sec .belt-hint{display:none}
+.lfx-testi__hint{max-width:1240px;margin:28px auto 0;color:#8d8d93;font:500 12px/1 'JetBrains Mono',monospace;letter-spacing:.04em}
+.lfx-testi{display:flex!important;grid-template-columns:none!important;gap:16px;max-width:none!important;margin:16px calc(50% - 50vw) 56px!important;padding:6px max(16px,calc(50vw - 620px)) 18px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:max(16px,calc(50vw - 620px));scrollbar-width:none;overscroll-behavior-x:contain}
+.lfx-testi::-webkit-scrollbar{display:none}
+.lfx-testi figure{flex:0 0 min(340px,80vw);min-height:420px;scroll-snap-align:start;grid-column:auto!important}
+.lfx-testi blockquote{font-size:clamp(19px,1.6vw,21px)}
 </style></head>
   <body>
     <div id="root"></div>
@@ -900,7 +909,7 @@ ready('.ed-hero',hero=>{if(document.querySelector('.lfx-about'))return;const s=d
   <h1 class="lfx-about__h">Soy un trader de 17 años y fundador de esta <em class="lfx-acc">comunidad</em>.</h1>
   <p class="lfx-about__p">Opero oro, Forex e índices en vivo cada día. Creé LFX para que aprendas a operar con un plan: formación, señales con seguimiento y gestión de riesgo, junto a otros traders.</p>
   <a class="lfx-btn" href="${WAV}" target="_blank" rel="noopener">Quiero formar parte de la Comunidad VIP <span aria-hidden="true">↗</span></a></div>
-  <figure class="lfx-about__card lfx-glass2"><img src="fotos/leo-fundador.jpg" alt="Leo, fundador de la Comunidad LFX, en su escritorio de trading" width="960" height="1200">
+  <figure class="lfx-about__card lfx-glass2"><img src="fotos/leo-fundador.jpg" alt="Leo, fundador de la Comunidad LFX, en blanco y negro" width="1500" height="2000">
   <figcaption><b>Leo</b><span>Trader · Fundador de LFX</span><ul><li><b>47</b>clases grabadas</li><li><b>3</b>canales de señales</li><li><b>En vivo</b>cada día</li></ul></figcaption></figure></div>`;
   hero.before(s);const dn=document.querySelector('.lfx-intro__down');if(dn)dn.setAttribute('href','#inicio')});
 ready('.ring-stage',st=>{if(document.querySelector('.lfx-includes'))return;
@@ -914,7 +923,7 @@ ready('.signal-grid',g=>{if(document.querySelector('.lfx-sigguide'))return;
 ready('.testimonials-sec .carousel figure.comment',()=>{if(document.querySelector('.lfx-testi'))return;const sec=document.querySelector('.testimonials-sec'),car=sec.querySelector('.carousel');
   const w=document.createElement('div');w.className='lfx-testi';
   w.innerHTML=[...car.querySelectorAll('figure.comment')].map(f=>`<figure class="lfx-glass2"><span class="lfx-testi__q" aria-hidden="true">“</span><blockquote>${esc(f.querySelector('blockquote').textContent.trim())}</blockquote><figcaption>${esc(f.querySelector('figcaption').textContent.trim())}</figcaption></figure>`).join('');
-  sec.querySelector('.sec-head').after(w);car.style.display='none'});
+  const hint=document.createElement('p');hint.className='lfx-testi__hint';hint.textContent='Desliza para ver más →';sec.querySelector('.sec-head').after(w);w.before(hint);car.style.display='none'});
 if(!document.querySelector('.lfx-sticky')){const a=document.createElement('a');a.className='lfx-sticky';a.href=WAV;a.target='_blank';a.rel='noopener';a.innerHTML='<i aria-hidden="true"></i><span>Quiero formar parte de la Comunidad VIP</span>';document.body.appendChild(a)}
 // section numbers follow the new order
 ready('#faq',()=>setTimeout(()=>{let n=0;[...document.querySelectorAll('.lfx-kick, p.kicker, #lfx-academy p')].filter(e=>e.offsetParent&&/^\d\d · /.test(e.textContent.trim())).forEach(e=>{const w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);let t;while(t=w.nextNode()){if(/\d\d · /.test(t.data)){t.data=t.data.replace(/\d\d · /,String(++n).padStart(2,'0')+' · ');break}}})},1500));
