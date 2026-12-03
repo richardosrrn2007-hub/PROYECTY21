@@ -740,13 +740,13 @@ ready('.lfx-cycle',c=>{const W=['un plan.','disciplina.','gestión de riesgo.','
 // LFX logo: feed its own image to the sweep mask, and tilt it toward the cursor
 ready('.ed-title__lfx.lt-logo img',img=>{img.closest('h1')?.setAttribute('aria-label','LFX');const w=img.parentElement;w.style.setProperty('--lfx-logo',`url("${img.currentSrc||img.src}")`);
 });
-// Leo's photo turns his head with the scroll: the video is scrubbed, never played
-ready('.ed-photo img',img=>{const hero=img.closest('.ed-hero');const v=document.createElement('video');
-  Object.assign(v,{src:'video/lfx-leo-giro.mp4',poster:'video/lfx-leo-giro.jpg',muted:true,playsInline:true,preload:'auto',className:img.className});
-  v.setAttribute('aria-hidden','true');v.style.cssText='width:100%;height:100%;object-fit:cover;object-position:50% 20%;filter:grayscale(1) contrast(1.04)';img.replaceWith(v);
-  if(RM)return;let t=0;
-  const f=()=>{t=0;const r=hero.getBoundingClientRect(),p=Math.min(1,Math.max(0,-r.top/(r.height*.45)));if(v.duration)v.currentTime=p*(v.duration-.05);v.style.transform=`translateY(${(p*10).toFixed(2)}%) scale(${(1+p*.06).toFixed(3)})`};
-  addEventListener('scroll',()=>{t||(t=requestAnimationFrame(f))},{passive:true});v.addEventListener('loadedmetadata',f)});
+// Leo's photo turns his head with the scroll: 60 still frames swapped by scroll (works on iPhone, unlike seeking a video)
+ready('.ed-photo img',img=>{const hero=img.closest('.ed-hero');const N=60,src=i=>'video/giro/'+String(i+1).padStart(2,'0')+'.webp';
+  img.src=src(0);img.style.objectPosition='50% 20%';if(RM)return;
+  const pre=[];for(let i=0;i<N;i++){const im=new Image();im.src=src(i);pre.push(im)}
+  let t=0,cur=0;const f=()=>{t=0;const r=hero.getBoundingClientRect(),p=Math.min(1,Math.max(0,-r.top/(r.height*.45)));const k=Math.round(p*(N-1));
+    if(k!==cur&&pre[k].complete){cur=k;img.src=pre[k].src}img.style.transform=`translateY(${(p*10).toFixed(2)}%) scale(${(1+p*.06).toFixed(3)})`};
+  addEventListener('scroll',()=>{t||(t=requestAnimationFrame(f))},{passive:true});f()});
 // one italic gold word per title, and the small label above each title in mono
 const ACC={'Resultados reales':'reales','Alumnos':'con un plan','Lo que hay dentro':'dentro','El mercado que mejor':'mejor','Tu ruta de':'aprendizaje','¿Cómo puedes aprovechar':'señales','Testimonios de nuestros':'alumnos','Preguntas frecuentes':'frecuentes'};
 const accent=()=>document.querySelectorAll('h2').forEach(h=>{if(h.dataset.lfxAcc)return;const t=h.textContent.replace(/\s+/g,' ').trim();const k=Object.keys(ACC).find(k=>t.startsWith(k));if(!k)return;h.dataset.lfxAcc=1;h.classList.add('lfx-t');
