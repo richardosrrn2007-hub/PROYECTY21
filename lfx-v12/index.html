@@ -455,6 +455,9 @@ main,.clean{background:radial-gradient(60% 30% at 50% 0%,rgba(255,255,255,.04),t
 .lfx-sigguide h4{margin-top:0}
 .lfx-acc:not(.lfx-about__h .lfx-acc):not(#resultados .lfx-acc){font-family:inherit!important;font-style:normal!important;font-weight:inherit!important;letter-spacing:inherit;font-variation-settings:normal}
 #senales h3{text-transform:none!important}
+/* founder photo loose, no card around it */
+.lfx-about__card{padding:0!important;background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important}
+.lfx-about__card figcaption{padding:18px 0 0}
 </style></head>
   <body>
     <div id="root"></div>
@@ -918,7 +921,7 @@ ready('.ed-hero',hero=>{if(document.querySelector('.lfx-about'))return;const s=d
   <h1 class="lfx-about__h">Soy un trader de 17 años y fundador de esta <em class="lfx-acc">comunidad</em>.</h1>
   <p class="lfx-about__p">Opero oro, Forex e índices en vivo cada día. Creé LFX para que aprendas a operar con un plan: formación, señales con seguimiento y gestión de riesgo, junto a otros traders.</p>
   <a class="lfx-btn" href="${WAV}" target="_blank" rel="noopener">Quiero formar parte de la Comunidad VIP <span aria-hidden="true">↗</span></a></div>
-  <figure class="lfx-about__card lfx-glass2"><img src="fotos/leo-fundador.jpg" alt="Leo, fundador de la Comunidad LFX, en blanco y negro" width="1500" height="2000">
+  <figure class="lfx-about__card"><img src="fotos/leo-fundador.jpg" alt="Leo, fundador de la Comunidad LFX, en blanco y negro" width="1500" height="2000">
   <figcaption><b>Leo</b><span>Trader · Fundador de LFX</span><ul><li><b>47</b>clases grabadas</li><li><b>3</b>canales de señales</li><li><b>En vivo</b>cada día</li></ul></figcaption></figure></div>`;
   hero.before(s);const dn=document.querySelector('.lfx-intro__down');if(dn)dn.setAttribute('href','#inicio')});
 ready('.ring-stage',st=>{if(document.querySelector('.lfx-includes'))return;
