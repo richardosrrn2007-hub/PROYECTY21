@@ -9,5 +9,5 @@ export default defineConfig({
   publicDir: false,
   define: { 'process.env.NODE_ENV': '"production"' },
   css: { postcss: { plugins: [tailwind(here + 'tailwind.config.cjs')] } },
-  build: { outDir: here + 'dist', emptyOutDir: true, lib: { entry: here + 'main.tsx', formats: ['iife'], name: 'LfxAcademy', fileName: () => 'academy.js' } },
+  build: { assetsInlineLimit: 200000, outDir: here + 'dist', emptyOutDir: true, lib: { entry: here + 'main.tsx', formats: ['iife'], name: 'LfxAcademy', fileName: () => 'academy.js' } },
 });
