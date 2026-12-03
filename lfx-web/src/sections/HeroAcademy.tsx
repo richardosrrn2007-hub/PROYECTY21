@@ -1,50 +1,44 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
-import { contactHref } from '../config';
+import { wa } from '../config';
+import shot1 from '../assets/academia/fundamentos.webp';
+import shot2 from '../assets/academia/institucional.webp';
+import shot3 from '../assets/academia/riesgo.webp';
+import shot4 from '../assets/academia/psicologia.webp';
 
-/* Full-screen hero for LFX Academy: looping background video, word-by-word blur headline,
-   liquid-glass CTA and the risk notice. With reduced motion: poster only, no animation. */
+const ACADEMY_HREF = wa('Leo, quiero entrar a la academia gratuita de LFX. ¿Cómo puedo acceder?');
 
-// 14 s muted cut (38–52 s) of Leo's academy walkthrough, as the background loop.
-const VIDEO_SRC = './video/lfx-academia-loop.mp4';
-const POSTER = './video/lfx-academia-loop.jpg';
+/* Full-screen hero for LFX Academy: the four academy screens crossfade with a slow zoom
+   (the walkthrough video already plays in the route below, so it is not repeated here). */
+const SHOTS = [shot1, shot2, shot3, shot4];
 
 const TITLE = 'Aprende a leer el mercado como las instituciones. Sin promesas, con método.';
+// "Sin promesas, con método." carries the moving shine (DesignPro).
+const SHINE_FROM = TITLE.split(' ').indexOf('Sin');
 
 export default function HeroAcademy() {
   const still = useReducedMotion();
   const words = TITLE.split(' ');
 
   return (
-    <section className="relative isolate flex h-[100svh] min-h-[560px] items-end overflow-hidden bg-[#0A0A0A] text-white font-['Inter',system-ui,sans-serif]">
-      {still ? (
-        <img src={POSTER} alt="" className="absolute inset-0 -z-20 h-full w-full object-cover" />
-      ) : (
-        <video
-          className="absolute inset-0 -z-20 h-full w-full object-cover"
-          src={VIDEO_SRC}
-          poster={POSTER}
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="auto"
-          aria-hidden="true"
-        />
-      )}
+    <section className="relative isolate flex h-[100svh] min-h-[560px] items-end overflow-hidden bg-[#0A0A0A] text-white font-[family-name:var(--sans)]">
+      <div className="lfx-kb absolute inset-0 -z-20" aria-hidden="true">
+        {SHOTS.map((src, i) => <img key={src} src={src} alt="" style={{ animationDelay: `${i * 6}s` }} />)}
+      </div>
       {/* darken + melt into the next section */}
-      <div className="absolute inset-0 -z-10 bg-black/55" />
+      <div className="absolute inset-0 -z-10 bg-black/60" />
+      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-black/80 via-black/40 to-transparent" />
       <div className="absolute inset-x-0 bottom-0 -z-10 h-1/2 bg-gradient-to-b from-transparent to-[#0A0A0A]" />
 
       <div className="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-8 sm:pb-24">
         <p className="mb-6 text-xs font-medium uppercase tracking-[0.2em] text-[#D4AF37]">LFX Academy</p>
 
-        <h1 aria-label={TITLE} className="max-w-4xl text-5xl font-bold leading-[1.02] tracking-tight sm:text-6xl lg:text-7xl">
+        <h1 aria-label={TITLE} className="lfx-display max-w-5xl text-[34px] leading-[.95] sm:text-5xl lg:text-[68px]">
           {words.map((w, i) => (
             <motion.span
               key={i}
               aria-hidden="true"
-              className="mr-[0.25em] inline-block"
+              className={`mr-[0.25em] inline-block ${i >= SHINE_FROM ? 'lfx-shiny' : ''}`}
               initial={still ? false : { opacity: 0, y: 20, filter: 'blur(8px)' }}
               animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
               transition={{ duration: 0.6, delay: 0.2 + i * 0.08, ease: [0.22, 1, 0.36, 1] }}
@@ -64,7 +58,7 @@ export default function HeroAcademy() {
           </p>
 
           <motion.a
-            href={contactHref}
+            href={ACADEMY_HREF}
             target="_blank"
             rel="noopener noreferrer"
             whileHover={still ? undefined : { scale: 1.02 }}

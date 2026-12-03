@@ -1,0 +1,683 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comunidad LFX</title>
+<meta name="description" content="Comunidad LFX de Leo: señales con seguimiento en oro, Forex e índices, sesiones en vivo cada día y una academia para aprender desde cero.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* The page speaks the language of Leo's own video: black, heavy white grotesk, giant words,
+   electric blue circles and squares, small two-line captions, corner brackets.
+   Gold appears only next to money. */
+:root{
+  --bg:#060606;--ink:#f5f5f5;--mute:#8d8d93;--line:rgba(255,255,255,.12);
+  --blue:#1f5bff;--blue-hi:#3a72ff;--paper:#e9e9eb;--dark:#0b0b0b;
+  --gold:#e7b744;--green:#3fb950;--red:#f03b2a;
+  --display:"Inter Tight","Helvetica Neue",Arial,sans-serif;--sans:"Inter",system-ui,sans-serif;
+  --ease:cubic-bezier(.16,1,.3,1);--pad:clamp(16px,4vw,56px);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;background:var(--bg)}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.55 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
+img,video,canvas{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+ul,ol{list-style:none}
+:focus-visible{outline:2px solid var(--blue-hi);outline-offset:3px;border-radius:6px}
+:target,section[id]{scroll-margin-top:72px}
+.wrap{max-width:1320px;margin:0 auto;padding:0 var(--pad)}
+
+/* scene: every section is a "slide" of the video, with its number and a corner bracket */
+.scene{position:relative;padding:clamp(96px,11vw,150px) 0;overflow:hidden;isolation:isolate}
+.scene::after{content:"";position:absolute;right:var(--pad);bottom:28px;width:28px;height:28px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;opacity:.35}
+.num{position:absolute;right:var(--pad);top:28px;width:30px;height:30px;border-radius:50%;border:1px solid currentColor;display:grid;place-items:center;font:500 12px/1 var(--sans);opacity:.5}
+.meta{font:600 12px/1.35 var(--display);letter-spacing:.02em;text-transform:uppercase}
+.meta span{display:block;font-weight:500;text-transform:none;letter-spacing:0;opacity:.7}
+.giant{font:800 clamp(56px,13vw,200px)/.84 var(--display);letter-spacing:-.045em;text-transform:uppercase;white-space:nowrap}
+.giant .in{display:inline-block}
+.cap{margin-top:clamp(18px,2vw,28px)}
+.cap small{display:block;font:500 14px/1.3 var(--display);color:var(--mute)}
+.cap b{display:block;font:700 clamp(26px,3vw,40px)/1.05 var(--display);letter-spacing:-.03em}
+.lede{max-width:520px;margin-top:18px;color:var(--mute);font-size:clamp(15px,1.3vw,17px)}
+.gold{color:var(--gold)}
+.risk{font-size:12px;line-height:1.5;color:#6d6d74;max-width:560px}
+.ring-line{position:absolute;border:1.5px solid var(--blue);border-radius:50%;pointer-events:none;z-index:-1;opacity:.75}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:0 24px;border-radius:999px;font:600 15px/1 var(--sans);transition:transform .3s var(--ease),background .3s,border-color .3s,box-shadow .3s;white-space:nowrap}
+.btn svg{width:16px;height:16px;transition:transform .3s var(--ease)}
+.btn:hover svg{transform:translate(2px,-2px)}
+.btn--blue{background:var(--blue);color:#fff;box-shadow:0 12px 34px -12px rgba(31,91,255,.9)}
+.btn--blue:hover{background:var(--blue-hi);transform:translateY(-1px)}
+.btn--line{border:1px solid rgba(255,255,255,.28)}
+.btn--line:hover{border-color:#fff;background:rgba(255,255,255,.06)}
+.light .btn--line{border-color:rgba(0,0,0,.25)}
+.light .btn--line:hover{border-color:#000;background:rgba(0,0,0,.04)}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(28px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+.rv.in{opacity:1;transform:none}
+.mask{display:block;clip-path:inset(-.4em -100vw 0 -100vw);padding-bottom:.04em}
+.mask>.in{transform:translateY(102%);transition:transform 1.1s var(--ease)}
+.mask.in>.in{transform:none}
+
+/* NAV */
+.nav{position:fixed;inset:0 0 auto;z-index:50;border-bottom:1px solid transparent;transition:background .4s,border-color .4s,backdrop-filter .4s}
+.nav.solid{background:rgba(6,6,6,.75);backdrop-filter:blur(16px);border-color:var(--line)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:72px;gap:20px}
+.nav__logo img{height:26px;width:auto}
+.nav__links{display:flex;gap:2px}
+.nav__links a{padding:10px 14px;border-radius:999px;font:500 14px/1 var(--sans);color:#c9c9cf;transition:color .3s,background .3s}
+.nav__links a:hover,.nav__links a.on{color:#fff;background:rgba(255,255,255,.08)}
+.nav .btn{min-height:42px;padding:0 18px;font-size:14px}
+@media (max-width:960px){.nav__links{display:none}}
+
+/* 1 · HERO: headline over black, Leo's video as the plate (Forge Gate composition) */
+.hero{padding:110px 0 0;position:relative}
+.hero__top{display:grid;grid-template-columns:1fr auto;gap:28px 48px;align-items:end}
+.hero h1{font:800 clamp(42px,6.6vw,104px)/.88 var(--display);letter-spacing:-.055em}
+.hero h1 .blue{color:var(--blue-hi)}
+.hero__side{max-width:360px;padding-bottom:6px}
+.hero__side p:not(.meta){margin-top:14px;color:#b9b9c0;font-size:15px}
+.hero__cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.plate{position:relative;margin:clamp(28px,4vw,44px) auto 0;max-width:1480px;padding:0 clamp(8px,1.5vw,20px)}
+.plate__frame{position:relative;border-radius:clamp(14px,2vw,24px);overflow:hidden;background:#000;aspect-ratio:16/9;transform:scale(.94);opacity:0;transition:transform 1.4s var(--ease) .25s,opacity 1s var(--ease) .25s}
+.go .plate__frame{transform:none;opacity:1}
+.plate video{width:100%;height:100%;object-fit:cover}
+.sound{position:absolute;right:clamp(14px,2vw,28px);bottom:clamp(14px,2vw,28px);display:inline-flex;align-items:center;gap:12px;padding:8px 18px 8px 8px;border-radius:999px;background:rgba(0,0,0,.55);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.2);font:600 14px/1 var(--sans);transition:background .3s}
+.sound:hover{background:rgba(31,91,255,.85)}
+.sound i{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--blue)}
+.sound svg{width:15px;height:15px;margin-left:2px}
+.row4{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;padding:26px 0 0}
+.row4 a{display:flex;gap:14px;align-items:flex-start;padding-top:16px;border-top:1px solid var(--line);transition:border-color .3s}
+.row4 a:hover{border-color:var(--blue-hi)}
+.row4 b{font:600 clamp(28px,2.6vw,38px)/.9 var(--display);letter-spacing:-.04em}
+.row4 span{font:500 13.5px/1.35 var(--sans);color:#c2c2c8}
+.hero .risk{margin-top:26px}
+@media (max-width:900px){.hero__top{grid-template-columns:1fr}.row4{grid-template-columns:1fr 1fr}.sound span{display:none}.sound{padding:8px}}
+
+/* 2 · RESULTS on the gold plate */
+.res{padding-bottom:0}
+.res__plate{position:absolute;inset:0;z-index:-3;background:url(assets/oro-vertido.webp) center 60%/cover}
+.res__plate::after{content:"";position:absolute;inset:0;background:linear-gradient(var(--bg) 0%,rgba(6,6,6,.6) 25%,rgba(6,6,6,.45) 55%,rgba(6,6,6,.9) 85%,var(--bg))}
+.res .giant{color:#fff}
+.res__head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+.shots{display:grid;grid-template-columns:1.1fr .9fr .9fr;gap:16px;margin-top:clamp(36px,4vw,56px);align-items:end}
+.shot{position:relative;border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,.14);background:#111;cursor:zoom-in}
+.shot img{width:100%;height:100%;object-fit:cover;object-position:top;transition:transform 1.2s var(--ease)}
+.shot:hover img{transform:scale(1.04)}
+.shot figcaption{position:absolute;inset:auto 0 0;padding:48px 18px 16px;background:linear-gradient(transparent,rgba(0,0,0,.92))}
+.shot figcaption small{display:block;font:500 13px/1.3 var(--display);color:#cfcfd4}
+.shot figcaption b{display:block;font:700 clamp(22px,2.3vw,30px)/1.05 var(--display);letter-spacing:-.03em}
+.shots .shot:nth-child(1){height:520px}.shots .shot:nth-child(2){height:440px}.shots .shot:nth-child(3){height:480px}
+.strip{display:flex;gap:14px;overflow-x:auto;padding:18px var(--pad) 8px;scrollbar-width:none;cursor:grab}
+.strip::-webkit-scrollbar{display:none}
+.strip .shot{flex:0 0 auto;width:clamp(200px,20vw,250px);height:clamp(360px,36vw,450px)}
+.res .row4{padding:34px 0 clamp(80px,9vw,120px)}
+.res .row4 li{padding-top:16px;border-top:1px solid rgba(255,255,255,.2);display:flex;gap:14px}
+.res .row4 b{color:var(--gold)}
+@media (max-width:900px){.shots{grid-template-columns:1fr}.shots .shot{height:440px!important}}
+
+/* 3 · EN VIVO: the live panel (Zapline) with the blue circle behind */
+.live .ring-line{width:min(1100px,120vw);aspect-ratio:1;left:50%;top:clamp(220px,24vw,330px);transform:translateX(-50%)}
+.live__head{display:grid;grid-template-columns:1fr auto;align-items:end;gap:24px}
+.panel{position:relative;margin-top:clamp(40px,5vw,64px);border-radius:18px;border:1px solid rgba(80,130,255,.3);background:linear-gradient(180deg,rgba(14,18,32,.95),rgba(8,8,10,.97));box-shadow:0 -30px 120px -50px rgba(31,91,255,.8);display:grid;grid-template-columns:210px 1fr}
+.panel::before{content:"";position:absolute;left:8%;right:8%;top:-1px;height:2px;background:linear-gradient(90deg,transparent,#9fbaff,var(--blue),#9fbaff,transparent);box-shadow:0 0 22px 4px rgba(31,91,255,.6)}
+.panel__side{border-right:1px solid var(--line);padding:18px 14px;display:flex;flex-direction:column;gap:4px}
+.panel__brand{display:flex;align-items:center;gap:10px;padding:4px 8px 16px;font:600 14px/1 var(--sans)}
+.panel__brand img{height:16px}
+.panel__side a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;font-size:13.5px;color:#b5b5bd;transition:background .3s,color .3s}
+.panel__side a:hover,.panel__side a.on{background:rgba(255,255,255,.07);color:#fff}
+.panel__side a i{width:7px;height:7px;border-radius:2px;background:var(--c)}
+.panel__main{padding:18px;display:grid;grid-template-columns:1fr 1fr 1.05fr;gap:14px}
+.card{border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.025);padding:18px}
+.card small{display:block;font-size:12px;color:var(--mute)}
+.stat{font:800 clamp(34px,3.4vw,46px)/1 var(--display);letter-spacing:-.05em;margin-top:12px}
+.up{font:600 12px/1 var(--sans);color:var(--green);margin-left:6px;letter-spacing:0}
+.dn{color:var(--red)!important}
+.rows{margin-top:14px;border-top:1px solid var(--line)}
+.rows li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px;color:#c8c8d0}
+.rows li span:last-child{color:#fff;font-weight:500;text-align:right}
+.livedot{display:inline-flex;align-items:center;gap:7px;font:600 11px/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:#ff6b5e}
+.livedot::before{content:"";width:7px;height:7px;border-radius:50%;background:#ff3b30;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.card--img{padding:0;overflow:hidden;position:relative;cursor:zoom-in;min-height:260px}
+.card--img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}
+.card--img figcaption{position:absolute;inset:auto 0 0;padding:30px 14px 12px;background:linear-gradient(transparent,rgba(0,0,0,.9));font-size:12.5px;color:#ddd}
+@media (max-width:960px){.live__head{grid-template-columns:1fr}.panel{grid-template-columns:1fr}.panel__side{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:10px}.panel__brand{display:none}.panel__side a{white-space:nowrap}.panel__main{grid-template-columns:1fr}}
+
+/* 4 · DENTRO: the 3D ring */
+.ring-stage{position:relative;height:min(70svh,640px);min-height:420px;border-radius:22px;overflow:hidden;isolation:isolate;margin-top:clamp(36px,4vw,52px);cursor:grab;touch-action:pan-y;user-select:none;background:radial-gradient(60% 55% at 50% 105%,rgba(31,91,255,.4),transparent 70%),#08090d;border:1px solid var(--line)}
+.ring-stage.dragging{cursor:grabbing}
+.ring-stage .ring-line{width:70%;aspect-ratio:1;left:15%;top:18%;opacity:.35}
+.ring-lens{position:absolute;inset:0;z-index:2;pointer-events:none}
+.ring-centre{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
+.ring-card{position:absolute;top:-80px;left:-142px;width:284px;height:160px;transform-style:preserve-3d;opacity:0;pointer-events:auto}
+.ring-tilt{position:absolute;inset:0;transform-style:preserve-3d}
+.ring-face{position:absolute;inset:0;border-radius:14px;overflow:hidden;backface-visibility:hidden;background:#0e0e12;border:1px solid rgba(255,255,255,.12);-webkit-box-reflect:below 10px linear-gradient(transparent 55%,rgba(255,255,255,.18))}
+.ring-face img{width:100%;height:100%;object-fit:cover;pointer-events:none}
+.ring-bar{position:absolute;left:10px;right:10px;bottom:10px;padding:9px 12px;border-radius:10px;text-align:left;background:var(--wc);color:var(--won);clip-path:inset(0 100% 0 0 round 10px);transition:clip-path .5s var(--ease)}
+.ring-card:hover .ring-bar,.ring-card:focus-visible .ring-bar{clip-path:inset(0 0 0 0 round 10px)}
+.ring-bar small{display:block;font:600 9px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase}
+.ring-bar b{display:block;margin-top:4px;font:600 15px/1.15 var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ring-dim{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .4s;pointer-events:none}
+.ring-stage[data-focus] .ring-dim{opacity:.7}
+.ring-stage[data-focus=academia] [data-w=academia] .ring-dim,.ring-stage[data-focus=senales] [data-w=senales] .ring-dim,.ring-stage[data-focus=vivo] [data-w=vivo] .ring-dim{opacity:0}
+.ring-hint{position:absolute;left:0;right:0;top:18px;z-index:4;text-align:center;font-size:13px;color:rgba(255,255,255,.75);pointer-events:none}
+.legend{display:flex;gap:8px;flex-wrap:wrap}
+.legend button{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);font-size:14px;color:#cfcfd6;transition:background .3s,color .3s,border-color .3s}
+.legend button i{width:9px;height:9px;border-radius:50%;background:var(--wc)}
+.legend button:hover,.legend button.on{background:var(--wc);border-color:var(--wc);color:#0a0a0a}
+.legend button:hover i,.legend button.on i{background:#0a0a0a}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+
+/* 5 · ACADEMIA: the light grey slide of the video ("CERO") */
+.light{background:var(--paper);color:var(--dark)}
+.light .cap small,.light .lede{color:#5d5d64}
+.light .risk{color:#77777e}
+.acad__top{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5vw,72px);align-items:center}
+.acad__media{position:relative}
+.acad__media::before{content:"";position:absolute;width:62%;aspect-ratio:1;right:-6%;top:-12%;background:var(--blue);border-radius:6px;z-index:0}
+.acad__media .frame{position:relative;z-index:1;border-radius:18px;overflow:hidden;aspect-ratio:16/10;background:#000;box-shadow:0 40px 80px -40px rgba(0,0,0,.55)}
+.acad__media video{width:100%;height:100%;object-fit:cover}
+.acad__media .tag{position:absolute;z-index:2;left:-14px;bottom:24px;background:#fff;color:#000;border-radius:14px;padding:14px 18px;box-shadow:0 20px 40px -20px rgba(0,0,0,.4)}
+.acad__media .tag b{display:block;font:800 34px/1 var(--display);letter-spacing:-.04em}
+.acad__media .tag small{font-size:12.5px;color:#555}
+.route{display:grid;grid-template-columns:.85fr 1.15fr;gap:clamp(28px,5vw,72px);align-items:start;margin-top:clamp(80px,9vw,130px)}
+.route__intro{position:sticky;top:110px}
+.player{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#000;margin-top:26px}
+.player video{width:100%;height:100%;object-fit:cover}
+.play{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(0,0,0,.35);color:#fff;font:600 14px/1 var(--sans);text-shadow:0 1px 8px #000}
+.play span{display:grid;place-items:center;width:72px;height:72px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 10px rgba(31,91,255,.25);transition:transform .4s var(--ease)}
+.play span svg{width:24px;height:24px;margin-left:4px}
+.play:hover span{transform:scale(1.08)}
+.phases{position:relative;padding-left:56px}
+.phases::before{content:"";position:absolute;left:19px;top:24px;bottom:24px;width:1.5px;background:linear-gradient(var(--blue),rgba(0,0,0,.12) 75%,transparent)}
+.phase{position:relative;margin-bottom:16px}
+.phase__n{position:absolute;left:-56px;top:22px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--blue);color:#fff;font:700 14px/1 var(--display)}
+.phase__card{border:1px solid rgba(0,0,0,.1);border-radius:16px;background:#fff;padding:22px;transition:transform .4s var(--ease),box-shadow .4s}
+.phase__card:hover{transform:translateY(-5px);box-shadow:0 24px 50px -30px rgba(0,0,0,.35)}
+.phase small{font:600 11px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:#7a7a80}
+.phase h3{font:700 clamp(21px,2vw,26px)/1.1 var(--display);letter-spacing:-.03em;margin-top:8px}
+.phase p{font-size:14px;color:#6a6a70;margin-top:4px}
+.phase__btn{margin-top:16px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid rgba(0,0,0,.18);display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:500;transition:border-color .3s,background .3s}
+.phase__btn:hover{border-color:var(--blue);background:rgba(31,91,255,.06)}
+.phase__btn svg{width:14px;height:14px;transition:transform .3s}
+.phase.open .phase__btn svg{transform:rotate(180deg)}
+.phase__body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s var(--ease)}
+.phase.open .phase__body{grid-template-rows:1fr}
+.phase__body>div{overflow:hidden}
+.phase__body img{margin-top:18px;border-radius:12px}
+.phase__body li{display:flex;gap:12px;padding:11px 0;border-top:1px solid rgba(0,0,0,.08);font-size:14px;color:#2a2a2e}
+.phase__body li:first-child{margin-top:12px}
+.phase__body li em{font-style:normal;color:var(--blue);font-weight:600;min-width:22px}
+@media (max-width:900px){.acad__top,.route{grid-template-columns:1fr}.route__intro{position:static}.acad__media::before{right:-2%}}
+
+/* 6 · SEÑALES */
+.sig .ring-line{width:clamp(380px,42vw,620px);aspect-ratio:1;right:-6%;top:40px;background:var(--blue);opacity:.9;border:0}
+.sig__head{max-width:760px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:clamp(44px,5vw,64px)}
+.step{position:relative;border:1px solid var(--line);border-radius:16px;background:#0d0d10;overflow:hidden}
+.step__img{height:300px;overflow:hidden;display:flex;gap:4px;padding:10px 10px 0;cursor:zoom-in}
+.step__img img{flex:1;min-width:0;height:100%;object-fit:cover;object-position:top;border-radius:10px 10px 0 0}
+.step__body{padding:18px}
+.step__body b{font:800 34px/1 var(--display);letter-spacing:-.05em;color:var(--blue-hi)}
+.step__body h3{font:700 18px/1.2 var(--display);letter-spacing:-.02em;margin-top:10px}
+.step__body p{font-size:14px;color:var(--mute);margin-top:6px}
+@media (max-width:1000px){.steps{grid-template-columns:1fr 1fr}}
+@media (max-width:600px){.steps{grid-template-columns:1fr}.sig .ring-line{opacity:.55}}
+
+/* 7 · ALUMNOS */
+.belt{overflow:hidden;margin-top:clamp(36px,4vw,52px);-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);cursor:grab;touch-action:pan-y}
+.belt.dragging{cursor:grabbing}
+.belt__row{display:flex;gap:14px;width:max-content;padding:7px 0}
+.belt .shot{width:clamp(170px,16vw,215px);height:clamp(320px,30vw,390px);flex:0 0 auto;border-color:var(--line)}
+
+/* 8 · FAQ */
+.faq{display:grid;grid-template-columns:.9fr 1.1fr;gap:clamp(28px,5vw,72px);align-items:start}
+.faq>*{min-width:0}
+.faq .giant{font-size:clamp(56px,8.5vw,130px)}
+.faq__item{border-bottom:1px solid var(--line)}
+.faq__item:first-child{border-top:1px solid var(--line)}
+.faq__item button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:20px;text-align:left;padding:24px 0;font:700 clamp(18px,1.7vw,22px)/1.25 var(--display);letter-spacing:-.02em}
+.faq__item button i{position:relative;width:16px;height:16px;flex:0 0 auto}
+.faq__item button i::before,.faq__item button i::after{content:"";position:absolute;left:0;top:7px;width:16px;height:2px;background:var(--blue-hi);transition:transform .4s var(--ease)}
+.faq__item button i::after{transform:rotate(90deg)}
+.faq__item.open button i::after{transform:rotate(0)}
+.faq__a{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s var(--ease)}
+.faq__item.open .faq__a{grid-template-rows:1fr}
+.faq__a>div{overflow:hidden;color:#b5b5bd;font-size:15.5px}
+.faq__a p{padding-bottom:22px;max-width:640px}
+.faq__a a{display:inline-block;margin:-8px 0 22px;color:#8fb0ff;font-weight:600}
+@media (max-width:900px){.faq{grid-template-columns:1fr}}
+
+/* 9 · CIERRE: dotted globe rising (Vaultra), the video's last line */
+.close{min-height:100svh;display:flex;align-items:flex-start;justify-content:center;text-align:center;padding-top:clamp(110px,13vw,160px)}
+.close canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.close__logo{width:min(420px,70vw);margin:0 auto}
+.close h2{font:700 clamp(34px,5vw,64px)/1 var(--display);letter-spacing:-.045em;margin-top:26px}
+.close h2 small{display:block;font:500 clamp(16px,1.6vw,20px)/1.3 var(--display);letter-spacing:0;color:var(--mute);margin-bottom:10px}
+.close .hero__cta{justify-content:center;margin-top:30px}
+
+/* footer + mobile bar */
+.foot{border-top:1px solid var(--line);padding:40px 0 110px}
+.foot .wrap{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
+.foot img{height:22px}
+.social{display:flex;gap:10px}
+.social a{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;transition:border-color .3s}
+.social a:hover{border-color:var(--blue-hi)}
+.social svg{width:18px;height:18px}
+.bar{position:fixed;left:12px;right:12px;bottom:12px;z-index:60;display:none}
+.bar .btn{width:100%}
+@media (max-width:900px){.bar{display:block}.nav .btn{display:none}.scene::after,.num{display:none}}
+
+/* lightbox */
+.lb{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.92);display:grid;place-items:center;padding:24px;cursor:zoom-out;animation:lb .3s}
+@keyframes lb{from{opacity:0}}
+.lb img{max-height:88svh;width:auto;border-radius:12px}
+.lb button{position:absolute;top:16px;right:16px;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.14);font-size:22px}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .rv,.mask>.in,.plate__frame{opacity:1!important;transform:none!important}
+}
+</style>
+</head>
+<body>
+
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a class="nav__logo" href="#inicio" aria-label="Comunidad LFX, inicio"><img src="assets/logo-lfx.png" alt="LFX"></a>
+    <nav class="nav__links" aria-label="Secciones">
+      <a href="#resultados">Resultados</a><a href="#envivo">En vivo</a><a href="#dentro">Comunidad</a><a href="#academia">Academia</a><a href="#senales">Señales</a><a href="#faq">Preguntas</a>
+    </nav>
+    <a class="btn btn--blue wa" href="#" target="_blank" rel="noopener noreferrer">Hablar con Leo</a>
+  </div>
+</header>
+
+<main>
+<!-- 1 · HERO -->
+<section class="hero" id="inicio" aria-labelledby="h-hero">
+  <div class="wrap hero__top">
+    <h1 id="h-hero"><span class="mask"><span class="in">Comunidad <span class="blue">LFX.</span></span></span><span class="mask"><span class="in">Opera con un plan.</span></span></h1>
+    <div class="hero__side rv">
+      <p class="meta">Traders Leonardo FX<span>comunidad · educación · en vivo</span></p>
+      <p>Señales con seguimiento en oro, Forex e índices, sesiones en vivo cada día y una academia para aprender desde cero.</p>
+      <div class="hero__cta">
+        <a class="btn btn--blue wa" href="#" target="_blank" rel="noopener noreferrer">Escribir a Leo <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 12 12 4M5 4h7v7"/></svg></a>
+        <a class="btn btn--line" href="#resultados">Ver resultados</a>
+      </div>
+    </div>
+  </div>
+  <div class="plate">
+    <div class="plate__frame">
+      <video id="leo" src="video/lfx-leo-720.mp4" poster="video/lfx-leo-720.jpg" autoplay muted loop playsinline preload="auto" aria-label="Leo presenta la Comunidad LFX, 1 minuto 26 segundos"></video>
+      <button type="button" class="sound" id="sound"><i><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></i><span>Ver a Leo con sonido · 1:26</span></button>
+    </div>
+  </div>
+  <div class="wrap">
+    <nav class="row4" aria-label="Qué incluye">
+      <a href="#senales" class="rv"><b>01</b><span>Señales en oro,<br>Forex e índices</span></a>
+      <a href="#envivo" class="rv"><b>02</b><span>Sesiones en vivo<br>cada día</span></a>
+      <a href="#academia" class="rv"><b>03</b><span>Academia para<br>aprender desde cero</span></a>
+      <a href="#ruta" class="rv"><b>04</b><span>Guías de gestión<br>de riesgo</span></a>
+    </nav>
+    <p class="risk">El trading conlleva riesgo de pérdida de capital. La Comunidad LFX es un espacio educativo y no constituye asesoría de inversión personalizada.</p>
+  </div>
+</section>
+
+<!-- 2 · RESULTADOS -->
+<section class="scene res" id="resultados" aria-labelledby="h-res">
+  <div class="res__plate" aria-hidden="true"></div>
+  <span class="num" aria-hidden="true">2</span>
+  <div class="wrap">
+    <div class="res__head">
+      <div>
+        <h2 class="giant" id="h-res"><span class="mask"><span class="in">Resultados</span></span></h2>
+        <p class="cap rv"><small>publicados cada semana en Telegram,</small><b>también las pérdidas</b></p>
+      </div>
+      <p class="lede rv">El balance semanal del VIP se publica en el canal con cada operación: las que llegan a take profit y las que cierran en stop loss.</p>
+    </div>
+    <div class="shots">
+      <figure class="shot rv tilt zoom" data-src="assets/semana-vip.webp" data-alt="Resultados semanales del VIP LFX publicados en Telegram: 9 de 10 operaciones favorables">
+        <img src="assets/semana-vip.webp" alt="Resultados semanales del VIP LFX: 9 de 10 operaciones favorables" loading="lazy">
+        <figcaption><small>semana VIP</small><b>9 de 10 a favor</b></figcaption>
+      </figure>
+      <figure class="shot rv tilt zoom" data-src="assets/retiro-binance.webp" data-alt="Comprobante de depósito de 2,965.04 USDT completado en Binance el 22 de noviembre de 2026">
+        <img src="assets/retiro-binance.webp" alt="Comprobante de 2,965.04 USDT en Binance" loading="lazy">
+        <figcaption><small>retiro en Binance · 22 nov 2026</small><b class="gold">+<span class="count" data-n="2965">2965</span>.04 USDT</b></figcaption>
+      </figure>
+      <figure class="shot rv tilt zoom" data-src="assets/paso6.webp" data-alt="Operación en XAUUSD cerrada en take profit con 105,61 USDT de ganancia">
+        <img src="assets/paso6.webp" alt="Operación en XAUUSD cerrada en take profit" loading="lazy">
+        <figcaption><small>oro · XAUUSD</small><b>cerrada en take profit</b></figcaption>
+      </figure>
+    </div>
+  </div>
+  <div class="strip rv" aria-label="Historiales de operaciones, arrastra para ver más">
+    <figure class="shot zoom" data-src="assets/res2.webp" data-alt="Historial de operaciones en MetaTrader con BTCUSD, ETHUSD y XAUUSD"><img src="assets/res2.webp" alt="Historial en MetaTrader con BTCUSD, ETHUSD y XAUUSD" loading="lazy"></figure>
+    <figure class="shot zoom" data-src="assets/res3.webp" data-alt="Gráfico de XAUUSD con venta en ganancia de 82,80 USD"><img src="assets/res3.webp" alt="XAUUSD con venta en ganancia de 82,80 USD" loading="lazy"></figure>
+    <figure class="shot zoom" data-src="assets/res4.webp" data-alt="Historial en MetaTrader con operaciones en XAUUSD y EURUSD"><img src="assets/res4.webp" alt="Historial con XAUUSD y EURUSD" loading="lazy"></figure>
+    <figure class="shot zoom" data-src="assets/res5.webp" data-alt="Historial de ventas en XAUUSD de junio y julio"><img src="assets/res5.webp" alt="Ventas en XAUUSD de junio y julio" loading="lazy"></figure>
+    <figure class="shot zoom" data-src="assets/res6.webp" data-alt="Historial del 13 de julio con operaciones en XAUUSD"><img src="assets/res6.webp" alt="Historial del 13 de julio en XAUUSD" loading="lazy"></figure>
+    <figure class="shot zoom" data-src="assets/res7.webp" data-alt="Gráfico de XAUUSD en M1 con la entrada y la salida marcadas"><img src="assets/res7.webp" alt="XAUUSD en M1 con entrada y salida" loading="lazy"></figure>
+    <figure class="shot zoom" data-src="assets/paso4.webp" data-alt="Canal de señales de índices: TP 6 en NAS100 con +900 pips"><img src="assets/paso4.webp" alt="Canal de índices con TP en NAS100" loading="lazy"></figure>
+  </div>
+  <div class="wrap">
+    <ol class="row4">
+      <li class="rv"><b>01</b><span>Balance semanal<br>en Telegram</span></li>
+      <li class="rv"><b>02</b><span>Seguimiento de cada<br>operación hasta el cierre</span></li>
+      <li class="rv"><b>03</b><span>Las pérdidas también<br>se publican</span></li>
+      <li class="rv"><b>04</b><span>Retiros reales<br>de la comunidad</span></li>
+    </ol>
+  </div>
+</section>
+
+<!-- 3 · EN VIVO -->
+<section class="scene live" id="envivo" aria-labelledby="h-live">
+  <span class="ring-line" aria-hidden="true"></span>
+  <span class="num" aria-hidden="true">3</span>
+  <div class="wrap">
+    <div class="live__head">
+      <div>
+        <h2 class="giant" id="h-live"><span class="mask"><span class="in">En vivo</span></span></h2>
+        <p class="cap rv"><small>operando todos los días</small><b>junto a Leo</b></p>
+      </div>
+      <a class="btn btn--line rv" href="https://t.me/comunidadtradersfxl" target="_blank" rel="noopener noreferrer">Avisos de cada sesión en Telegram</a>
+    </div>
+    <div class="panel rv" aria-label="Resumen de la comunidad">
+      <aside class="panel__side">
+        <div class="panel__brand"><img src="assets/logo-lfx.png" alt="">Panel</div>
+        <a href="#envivo" class="on" style="--c:#ff3b30"><i></i>Sesiones en vivo</a>
+        <a href="#senales" style="--c:var(--gold)"><i></i>Señales VIP</a>
+        <a href="#academia" style="--c:var(--blue-hi)"><i></i>Academia</a>
+        <a href="#resultados" style="--c:var(--green)"><i></i>Resultados</a>
+      </aside>
+      <div class="panel__main">
+        <div class="card">
+          <span class="livedot">Sesiones · hora de México</span>
+          <ul class="rows">
+            <li><span>Sesión Asia</span><span>6:00 p.m. · dom a jue</span></li>
+            <li><span>Sesión New York</span><span>6:30 a.m. · lun a vie</span></li>
+            <li><span>Trading Institucional</span><span>6:00 p.m. · clase programada</span></li>
+          </ul>
+        </div>
+        <div class="card">
+          <small>Semana VIP publicada en Telegram</small>
+          <p class="stat"><span class="count" data-n="9">9</span> de 10<span class="up">a favor</span></p>
+          <ul class="rows">
+            <li><span>Mejor operación</span><span>hasta +840 pips</span></li>
+            <li><span>Pérdida de la semana</span><span class="dn">1 SL · −80 pips</span></li>
+            <li><span>Clases grabadas</span><span><span class="count" data-n="47">47</span>+</span></li>
+          </ul>
+        </div>
+        <figure class="card card--img zoom" data-src="assets/sesion-vivo.webp" data-alt="Sesión de trading en vivo de la Comunidad LFX">
+          <img src="assets/sesion-vivo.webp" alt="Sesión de trading en vivo de la Comunidad LFX" loading="lazy">
+          <figcaption>Así se ve una sesión en vivo</figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 · DENTRO -->
+<section class="scene" id="dentro" aria-labelledby="h-dentro" style="padding-top:clamp(40px,5vw,70px)">
+  <span class="num" aria-hidden="true">4</span>
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <h2 class="giant" id="h-dentro"><span class="mask"><span class="in">Dentro</span></span></h2>
+        <p class="cap rv"><small>operativas, señales, clases y gestión:</small><b>un solo sistema</b></p>
+      </div>
+      <div class="legend rv" id="legend"></div>
+    </div>
+    <div class="ring-stage rv" id="ring">
+      <span class="ring-line" aria-hidden="true"></span>
+      <div class="ring-lens"><div class="ring-centre"></div></div>
+      <p class="ring-hint">Arrastra para girar · toca una tarjeta para verla</p>
+    </div>
+  </div>
+</section>
+
+<!-- 5 · ACADEMIA (light slide) -->
+<section class="scene light" id="academia" aria-labelledby="h-acad">
+  <span class="num" aria-hidden="true">5</span>
+  <div class="wrap">
+    <div class="acad__top">
+      <div>
+        <p class="meta rv">LFX Academy<span>clases grabadas · guías · en vivo</span></p>
+        <h2 class="giant" id="h-acad" style="margin-top:22px"><span class="mask"><span class="in">Cero</span></span></h2>
+        <p class="cap rv"><small>con o sin experiencia,</small><b>aprendes desde cero</b></p>
+        <p class="lede rv">Las clases empiezan por lo básico: cómo usar TradingView, leer las velas y entender la estructura del mercado. Después, trading institucional, gestión de riesgo y psicología.</p>
+        <div class="hero__cta rv">
+          <a class="btn btn--blue wa-acad" href="#" target="_blank" rel="noopener noreferrer">Unirme a la academia <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 12 12 4M5 4h7v7"/></svg></a>
+          <a class="btn btn--line" href="#ruta">Ver la ruta</a>
+        </div>
+      </div>
+      <div class="acad__media rv">
+        <div class="frame"><video src="video/lfx-academia-loop.mp4" poster="video/lfx-academia-loop.jpg" autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video></div>
+        <div class="tag"><b><span class="count" data-n="47">47</span>+</b><small>clases grabadas</small></div>
+      </div>
+    </div>
+
+    <div class="route" id="ruta">
+      <div class="route__intro">
+        <h3 class="cap rv" style="margin:0"><small>tu ruta de aprendizaje,</small><b>cuatro fases en orden</b></h3>
+        <p class="lede rv">Abre cada fase cuando termines la anterior. Los títulos son los de la plataforma.</p>
+        <div class="player rv">
+          <video src="video/lfx-por-dentro.mp4" poster="video/lfx-por-dentro.jpg" preload="none" playsinline></video>
+          <button type="button" class="play" aria-label="Reproducir el recorrido de la academia, 57 segundos"><span><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></span>Recorre la academia con Leo · 57 s</button>
+        </div>
+      </div>
+      <ol class="phases" id="phases"></ol>
+    </div>
+  </div>
+</section>
+
+<!-- 6 · SEÑALES -->
+<section class="scene sig" id="senales" aria-labelledby="h-sen">
+  <span class="ring-line" aria-hidden="true"></span>
+  <span class="num" aria-hidden="true">6</span>
+  <div class="wrap">
+    <div class="sig__head">
+      <h2 class="giant" id="h-sen"><span class="mask"><span class="in">Señales</span></span></h2>
+      <p class="cap rv"><small>un grupo donde vas a poder</small><b>copiar señales paso a paso</b></p>
+    </div>
+    <ol class="steps">
+      <li class="step rv tilt"><div class="step__img zoom" data-src="assets/paso1.webp" data-alt="Canal Traders Leonardo-FX en Telegram con los resultados semanales del VIP"><img src="assets/paso1.webp" alt="Canal de Telegram con los resultados semanales del VIP" loading="lazy"></div>
+        <div class="step__body"><b>01</b><h3>Únete a la Comunidad VIP</h3><p>Accede a la comunidad privada en Telegram y a todos sus beneficios.</p></div></li>
+      <li class="step rv tilt"><div class="step__img"><img class="zoom" data-src="assets/paso2.webp" data-alt="Canal de señales XAUUSD" src="assets/paso2.webp" alt="Canal de señales de oro" loading="lazy"><img class="zoom" data-src="assets/paso3.webp" data-alt="Canal de señales Forex" src="assets/paso3.webp" alt="Canal de señales Forex" loading="lazy"><img class="zoom" data-src="assets/paso4.webp" data-alt="Canal de señales de índices" src="assets/paso4.webp" alt="Canal de señales de índices" loading="lazy"></div>
+        <div class="step__body"><b>02</b><h3>Elige tu canal de señales</h3><p>Tres canales: oro (XAUUSD), Forex e índices.</p></div></li>
+      <li class="step rv tilt"><div class="step__img zoom" data-src="assets/paso5.webp" data-alt="Operación en MetaTrader 5 con el Take Profit y el Stop Loss configurados"><img src="assets/paso5.webp" alt="Operación en MetaTrader 5 con TP y SL" loading="lazy"></div>
+        <div class="step__body"><b>03</b><h3>Copia la operación en MetaTrader 5</h3><p>Introduce la entrada, el Stop Loss y el Take Profit de la señal.</p></div></li>
+      <li class="step rv tilt"><div class="step__img zoom" data-src="assets/paso6.webp" data-alt="Operación en XAUUSD cerrada en take profit con 105,61 USDT de ganancia"><img src="assets/paso6.webp" alt="Operación en XAUUSD cerrada en take profit" loading="lazy"></div>
+        <div class="step__body"><b>04</b><h3>Sigue la operación y su resultado</h3><p>Supervisa tu operación y el seguimiento que compartimos en los canales.</p></div></li>
+    </ol>
+  </div>
+</section>
+
+<!-- 7 · ALUMNOS -->
+<section class="scene" id="testimonios" aria-labelledby="h-tes">
+  <span class="num" aria-hidden="true">7</span>
+  <div class="wrap">
+    <h2 class="giant" id="h-tes"><span class="mask"><span class="in">Alumnos</span></span></h2>
+    <p class="cap rv"><small><span class="count" data-n="17">17</span> mensajes reales,</small><b>arrastra y toca para leer</b></p>
+  </div>
+  <div class="belt" id="belt"><div class="belt__row"></div><div class="belt__row"></div></div>
+</section>
+
+<!-- 8 · FAQ -->
+<section class="scene" id="faq" aria-labelledby="h-faq">
+  <span class="num" aria-hidden="true">8</span>
+  <div class="wrap faq">
+    <div>
+      <h2 class="giant" id="h-faq"><span class="mask"><span class="in">Preguntas</span></span></h2>
+      <p class="cap rv"><small>antes de entrar,</small><b>Leo responde por WhatsApp</b></p>
+    </div>
+    <div id="faq-list"></div>
+  </div>
+</section>
+
+<!-- 9 · CIERRE -->
+<section class="scene close" aria-labelledby="h-close">
+  <canvas aria-hidden="true"></canvas>
+  <div class="wrap">
+    <img class="close__logo rv" src="assets/logo-lfx.png" alt="LFX">
+    <h2 class="rv" id="h-close"><small>Trader,</small>nos vemos en los gráficos.</h2>
+    <div class="hero__cta rv">
+      <a class="btn btn--blue wa" href="#" target="_blank" rel="noopener noreferrer">Escribir a Leo por WhatsApp <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 12 12 4M5 4h7v7"/></svg></a>
+      <a class="btn btn--line" href="https://t.me/comunidadtradersfxl" target="_blank" rel="noopener noreferrer">Canal de Telegram</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <img src="assets/logo-lfx.png" alt="LFX">
+    <p class="risk">El trading conlleva riesgo de pérdida de capital. El contenido de la Comunidad LFX es educativo y no constituye asesoría financiera.</p>
+    <div class="social">
+      <a href="https://t.me/comunidadtradersfxl" target="_blank" rel="noopener noreferrer" aria-label="Telegram de Comunidad LFX"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9.04 15.47 8.87 19.5c.36 0 .52-.16.71-.35l1.7-1.63 3.53 2.58c.65.36 1.1.17 1.28-.6l2.32-10.88c.21-.96-.35-1.34-.98-1.1L3.75 12.79c-.93.36-.92.89-.16 1.12l3.49 1.09 8.1-5.11c.38-.25.73-.11.44.14Z"/></svg></a>
+      <a href="https://www.instagram.com/leonardolfx" target="_blank" rel="noopener noreferrer" aria-label="Instagram de Leonardo LFX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg></a>
+      <a href="https://www.tiktok.com/@leonardo_forex" target="_blank" rel="noopener noreferrer" aria-label="TikTok de Leonardo Forex"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 5.8A4.3 4.3 0 0 1 15.5 3h-3.1v12.4a2.6 2.6 0 1 1-2.6-2.6c.3 0 .5 0 .8.1V9.7a5.7 5.7 0 1 0 4.9 5.7V9.1a7.3 7.3 0 0 0 4.2 1.3V7.3a4.3 4.3 0 0 1-3.1-1.5Z"/></svg></a>
+    </div>
+  </div>
+</footer>
+
+<div class="bar"><a class="btn btn--blue wa" href="#" target="_blank" rel="noopener noreferrer">Escribir a Leo por WhatsApp</a></div>
+
+<script>
+(()=>{
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches,FINE=matchMedia('(hover: hover) and (pointer: fine)').matches;
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+
+// every contact goes to Leo's WhatsApp
+const wa=t=>'https://wa.me/527774448982?text='+encodeURIComponent(t);
+$$('.wa').forEach(a=>a.href=wa('Leo, quiero ser parte de la Comunidad LFX. ¿Cómo puedo ingresar? Envíame los planes disponibles y qué incluye cada uno.'));
+$$('.wa-acad').forEach(a=>a.href=wa('Leo, quiero entrar a la academia LFX. ¿Cómo puedo acceder?'));
+
+// nav: solid on scroll, current section highlighted
+const nav=$('#nav');addEventListener('scroll',()=>nav.classList.toggle('solid',scrollY>40),{passive:true});
+const links=$$('.nav__links a');
+links.forEach(a=>{const el=$(a.getAttribute('href'));el&&new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(x=>x.classList.toggle('on',x===a))}),{rootMargin:'-45% 0px -50% 0px'}).observe(el)});
+
+// hero: Leo's video plays muted; the button restarts it with sound
+const leo=$('#leo'),snd=$('#sound');
+snd.onclick=()=>{leo.muted=false;leo.loop=false;leo.currentTime=0;leo.controls=true;leo.play();snd.remove()};
+if(RM){leo.removeAttribute('autoplay');leo.pause()}
+requestAnimationFrame(()=>requestAnimationFrame(()=>{$('.hero').classList.add('go');$$('.hero .mask').forEach(m=>m.classList.add('in'))}));
+
+// lightbox
+let dragged=0;
+const zoom=(src,alt)=>{const last=document.activeElement,lb=document.createElement('div');lb.className='lb';lb.setAttribute('role','dialog');lb.setAttribute('aria-modal','true');lb.setAttribute('aria-label',alt);
+  lb.innerHTML='<button type="button" aria-label="Cerrar">×</button><img alt="">';const im=$('img',lb);im.src=src;im.alt=alt;
+  const k=e=>e.key==='Escape'&&close(),close=()=>{lb.remove();removeEventListener('keydown',k);document.body.style.overflow='';last&&last.focus()};
+  lb.onclick=e=>{if(e.target!==im)close()};addEventListener('keydown',k);document.body.style.overflow='hidden';document.body.appendChild(lb);$('button',lb).focus()};
+document.addEventListener('click',e=>{const z=e.target.closest('.zoom');if(!z||performance.now()-dragged<150)return;zoom(z.dataset.src||z.src,z.dataset.alt||z.alt||'')});
+$$('.zoom').forEach(z=>{z.tabIndex=0;z.setAttribute('role','button');z.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();z.click()}})});
+
+// reveal, giant-word masks and counters
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;e.target.classList.add('in');io.unobserve(e.target)}),{rootMargin:'0px 0px -8% 0px'});
+const watch=root=>{$$('.rv,.mask',root).forEach((el,i)=>{if(el.closest('.hero')&&el.classList.contains('mask'))return;el.style.transitionDelay=(i%4)*70+'ms';RM?el.classList.add('in'):io.observe(el)})};watch(document);
+const cio=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;cio.unobserve(e.target);const el=e.target,n=+el.dataset.n,t0=performance.now(),fmt=v=>v.toLocaleString('en-US');
+  if(RM)return el.textContent=fmt(n);const f=now=>{const u=Math.min(1,(now-t0)/1400);el.textContent=fmt(Math.round(n*(1-Math.pow(1-u,3))));u<1&&requestAnimationFrame(f)};requestAnimationFrame(f)}),{threshold:.5});
+$$('.count').forEach(el=>{el.textContent=RM?(+el.dataset.n).toLocaleString('en-US'):'0';cio.observe(el)});
+
+// giant words never wider than their column
+const shrink=h=>{const avail=h.parentElement.clientWidth,wide=Math.max(...$$('.mask>.in',h).map(x=>x.scrollWidth));if(wide>avail+1)h.style.fontSize=parseFloat(getComputedStyle(h).fontSize)*avail/wide*.95+'px'};
+const ro=new ResizeObserver(es=>es.forEach(e=>shrink(e.target.closest('.giant'))));$$('.giant .mask>.in').forEach(x=>ro.observe(x));
+addEventListener('resize',()=>$$('.giant').forEach(h=>{h.style.fontSize='';shrink(h)}));
+
+// giant words drift sideways with the scroll, like the video's moving type
+if(!RM){const gs=$$('.giant .mask>.in');let tick=0;const drift=()=>{tick=0;const vh=innerHeight;gs.forEach(g=>{const r=g.parentNode.getBoundingClientRect();if(r.bottom<0||r.top>vh)return;const p=(r.top+r.height/2)/vh-.5;g.style.translate=`${(-p*4).toFixed(2)}vw 0`})};
+  addEventListener('scroll',()=>{tick||(tick=requestAnimationFrame(drift))},{passive:true});drift()}
+
+// tilt on mouse only
+if(FINE&&!RM)$$('.tilt').forEach(el=>{let tx=0,ty=0,x=0,y=0,raf=0;el.parentElement.style.perspective='1000px';
+  const step=()=>{x+=(tx-x)*.14;y+=(ty-y)*.14;const a=Math.hypot(x,y);el.style.rotate=a<.05?'':`${-y} ${x} 0 ${a}deg`;raf=Math.abs(tx-x)+Math.abs(ty-y)>.02?requestAnimationFrame(step):0};
+  el.addEventListener('pointermove',e=>{const r=el.getBoundingClientRect();tx=((e.clientX-r.left)/r.width-.5)*10;ty=((e.clientY-r.top)/r.height-.5)*10;raf||(raf=requestAnimationFrame(step))});
+  el.addEventListener('pointerleave',()=>{tx=ty=0;raf||(raf=requestAnimationFrame(step))})});
+
+// tour video: poster + play, then native controls
+$$('.player').forEach(p=>{const v=$('video',p),b=$('.play',p);b.onclick=()=>{b.remove();v.controls=true;v.play()}});
+
+// results strip: drag sideways with the mouse
+(el=>{let d=null;el.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')d={x:e.clientX,s:el.scrollLeft,m:false}});
+  addEventListener('pointermove',e=>{if(!d)return;const dx=e.clientX-d.x;if(Math.abs(dx)>5)d.m=true;el.scrollLeft=d.s-dx});addEventListener('pointerup',()=>{if(d&&d.m)dragged=performance.now();d=null})})($('.strip'));
+
+// testimonials: two belts drifting in opposite directions, draggable
+const T=['Un alumno: la comunidad está de maravilla, no solo hay señales sino que también aprende','Un alumno: las semanas ahora son profit desde que se unió a la comunidad VIP','Un alumno se conecta a las clases y sus primeros trades van en profit','Alumnos en el grupo VIP agradeciendo y compartiendo ganancias','Un alumno pasó la primera fase de una cuenta de fondeo','Un alumno comparte su retiro de una cuenta de fondeo','Un alumno comparte el retiro que realizó','Un alumno comparte los resultados del día siguiendo las señales','Un alumno comparte operaciones en profit en oro y petróleo','Un alumno comparte sus operaciones en oro','Un alumno comparte su semana y agradece','Un alumno comparte que retiró 30 dólares','Un alumno cierra la semana con 80 positivos','Un alumno comparte su historial de operaciones','Un alumno agradece por su segundo mes en la comunidad','Un alumno agradece el tiempo dedicado a apoyarlos','Un alumno comparte una operación en XAUUSD con +427,14'];
+const rows=$$('#belt .belt__row'),half=Math.ceil(T.length/2);
+[T.slice(0,half).map((a,i)=>[a,i]),T.slice(half).map((a,i)=>[a,i+half])].forEach((set,r)=>{const html=set.map(([a,i])=>{const src=`assets/t${String(i+1).padStart(2,'0')}.webp`;return `<figure class="shot zoom" data-src="${src}" data-alt="${a}"><img src="${src}" alt="${a}" loading="lazy"></figure>`}).join('');rows[r].innerHTML=html+html+html});
+$$('#belt .zoom').forEach(z=>{z.tabIndex=0;z.setAttribute('role','button')});
+let off=0,bd=null;const belt=$('#belt');
+const btick=()=>{if(!bd&&!RM)off-=.35;const w=rows[0].scrollWidth/3||1,w2=rows[1].scrollWidth/3||1;rows[0].style.transform=`translateX(${(off%w)-w}px)`;rows[1].style.transform=`translateX(${(-off%w2)-w2}px)`;requestAnimationFrame(btick)};btick();
+belt.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button)return;bd={x:e.clientX,o:off,m:false,id:e.pointerId}});
+addEventListener('pointermove',e=>{if(!bd||e.pointerId!==bd.id)return;const dx=e.clientX-bd.x;if(Math.abs(dx)>6){bd.m=true;belt.classList.add('dragging')}if(bd.m)off=bd.o+dx},{passive:true});
+const bup=()=>{if(bd&&bd.m)dragged=performance.now();bd=null;belt.classList.remove('dragging')};addEventListener('pointerup',bup);addEventListener('pointercancel',bup);
+
+// learning route (titles copied from the academy's own screens)
+const PH=[
+ ['Fundamentos del Mercado','clases','assets/academia/fundamentos.webp','Curso de TradingView dentro de la academia LFX',['Aprende a utilizar TradingView como un profesional · Parte 1','Aprende a utilizar TradingView como un profesional · Parte 2','Aprende a utilizar TradingView como un profesional · Parte 3','Lenguaje de velas institucional · Parte 1']],
+ ['Análisis Institucional','clases','assets/academia/institucional.webp','Secciones de trading institucional en la academia LFX',['La realidad del trading institucional · Parte 1','La realidad del trading institucional · Parte 2','Estructura real del mercado · Parte 1','Cómo se mueve el dinero · Parte 1']],
+ ['Gestión de Riesgo','guías en PDF','assets/academia/riesgo.webp','Módulo de Gestión de Riesgo en la academia LFX',['Fundamentos de gestión de riesgo LFX','Risk/Reward y sistema de TPs LFX','Cálculo de riesgo y lotaje LFX','Mi plan de gestión LFX']],
+ ['Psicología del Trader','clases','assets/academia/psicologia.webp','Curso Mentalidad en el Trading en la academia LFX',['Psicología de trading: el camino a la rentabilidad · Parte 1','Psicología de trading: el camino a la rentabilidad · Parte 2 (bitácora como un profesional)','Psicología de trading: el camino a la rentabilidad · Parte 3','Los hábitos que construyen un trader rentable · Parte 1']]];
+$('#phases').innerHTML=PH.map(([t,u,img,alt,items],i)=>`<li class="phase rv"><span class="phase__n">${i+1}</span><div class="phase__card"><small>Fase ${i+1}</small><h3>${t}</h3><p>${items.length} ${u}</p>
+ <button type="button" class="phase__btn" aria-expanded="false" aria-controls="ph${i}"><span>Ver módulo</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button>
+ <div class="phase__body" id="ph${i}"><div><img src="${img}" alt="${alt}" loading="lazy"><ol>${items.map((x,j)=>`<li><em>${String(j+1).padStart(2,'0')}</em>${x}</li>`).join('')}</ol></div></div></div></li>`).join('');
+$$('.phase').forEach(p=>{const b=$('.phase__btn',p);b.onclick=()=>{const o=p.classList.toggle('open');b.setAttribute('aria-expanded',o);$('span',b).textContent=o?'Ocultar módulo':'Ver módulo'}});
+watch($('#phases'));
+
+// FAQ (verbatim from the current site)
+const FAQ=[['¿Qué incluye la Comunidad LFX?','Operativas y análisis en vivo cada día (sesiones Asia, New York e Institucional), señales con seguimiento en oro, Forex e índices, clases grabadas de Trading Institucional, Scalping y Mentalidad, guías de gestión de riesgo y avisos de cada sesión en Telegram.'],
+ ['¿Cómo puedo entrar a la comunidad?','Escríbele a Leo por WhatsApp. Te explica los pasos de acceso y las opciones disponibles, y te da la bienvenida a los canales de la comunidad.',1],
+ ['¿Necesito experiencia para participar?','No. Las clases grabadas empiezan por lo básico: cómo usar TradingView, leer las velas y entender la estructura del mercado. También hay una guía para copiar correctamente las señales y cinco guías de gestión de riesgo para que aprendas sin arriesgar de más.'],
+ ['¿Hay reembolso?','Sí. Por los resultados y por la fidelidad que tenemos en nuestra comunidad, contamos con reembolsos. Escríbenos por WhatsApp y Leo te explica cómo solicitarlo.',1]];
+$('#faq-list').innerHTML=FAQ.map(([q,a,c],i)=>`<div class="faq__item rv${i?'':' open'}"><button type="button" aria-expanded="${!i}" aria-controls="fq${i}">${q}<i aria-hidden="true"></i></button><div class="faq__a" id="fq${i}"><div><p>${a}</p>${c?`<a target="_blank" rel="noopener noreferrer" href="${wa('Leo, tengo una pregunta sobre la Comunidad LFX.')}">Hablar con Leo →</a>`:''}</div></div></div>`).join('');
+$$('.faq__item').forEach(it=>{const b=$('button',it);b.onclick=()=>{const o=it.classList.toggle('open');b.setAttribute('aria-expanded',o)}});
+watch($('#faq-list'));
+
+// closing globe (Vaultra): dotted sphere rising from the bottom, in the video's blue
+(()=>{const cv=$('.close canvas'),ctx=cv.getContext('2d');let w,h,vis=false,a=0;const pts=[];
+  for(let i=0;i<2600;i++){const y=1-2*(i+.5)/2600,r=Math.sqrt(1-y*y),t=i*2.399963;pts.push([Math.cos(t)*r,y,Math.sin(t)*r])}
+  const size=()=>{const d=Math.min(devicePixelRatio||1,2);w=cv.clientWidth;h=cv.clientHeight;cv.width=w*d;cv.height=h*d;ctx.setTransform(d,0,0,d,0,0)};size();addEventListener('resize',size);
+  const draw=()=>{ctx.clearRect(0,0,w,h);const R=Math.max(w*.6,520),cx=w/2,cy=h+R*.45,ca=Math.cos(a),sa=Math.sin(a),ct=Math.cos(-.35),st=Math.sin(-.35);
+    const g=ctx.createRadialGradient(cx,cy,R*.9,cx,cy,R*1.25);g.addColorStop(0,'rgba(31,91,255,0)');g.addColorStop(.25,'rgba(31,91,255,.4)');g.addColorStop(1,'transparent');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+    for(const [x,y,z] of pts){const X=x*ca+z*sa,Z=-x*sa+z*ca,Y=y*ct-Z*st,Z2=y*st+Z*ct;if(Z2<-.15)continue;const px=cx+X*R,py=cy-Y*R;if(py>h||py<0)continue;
+      const rim=1-Math.abs(Z2);ctx.fillStyle=rim>.75?`rgba(90,140,255,${.35+rim*.5})`:`rgba(235,240,255,${.12+Z2*.5})`;ctx.fillRect(px,py,1.4,1.4)}
+    if(!RM)a+=.0018;vis&&!RM&&requestAnimationFrame(draw)};
+  new IntersectionObserver(([e])=>{vis=e.isIntersecting;vis&&requestAnimationFrame(draw)}).observe(cv)})();
+
+// 3D ring of 16 real screens
+(()=>{const W={academia:['Academia','#3a72ff','#fff'],senales:['Señales VIP','#e7b744','#1a1205'],vivo:['En vivo','#ff3b30','#fff']};
+  const S=[['La realidad del trading institucional','academia'],['Señales de oro · XAUUSD','senales'],['Estructura real del mercado','academia'],['Sesión Asia en vivo','vivo'],['Nunca ser liquidado','academia'],['Señales Forex','senales'],['Scalping en vivo','vivo'],['Fibonacci institucional','academia'],['Señales de índices · NAS100','senales'],['Calendario de sesiones','vivo'],['Gestiona tu cuenta','academia'],['Resultados semanales VIP','senales'],['Operativa en vivo','vivo'],['Psicología de trading','academia'],['XAUUSD en take profit','senales'],['TradingView como un profesional','academia']];
+  const N=S.length,st=$('#ring'),ln=$('.ring-lens',st),ce=$('.ring-centre',st),rad=x=>x*Math.PI/180,cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ease=t=>1-Math.pow(1-t,3.2);
+  $('#legend').innerHTML=Object.entries(W).map(([k,[l,c]])=>`<button type="button" data-w="${k}" style="--wc:${c}"><i></i>${l}</button>`).join('');
+  ce.innerHTML=S.map(([t,w],i)=>`<button type="button" class="ring-card" data-w="${w}" style="--wc:${W[w][1]};--won:${W[w][2]}" aria-label="${t}, ${W[w][0]}. Ampliar"><span class="ring-tilt"><span class="ring-face"><img src="assets/anillo/k${String(i+1).padStart(2,'0')}.webp" alt="" draggable="false" loading="lazy"><span class="ring-bar"><small>${W[w][0]}</small><b>${t}</b></span><span class="ring-dim"></span></span></span></button>`).join('');
+  const cards=$$('.ring-card',st);
+  $$('#legend button').forEach(b=>{const on=()=>{st.dataset.focus=b.dataset.w;$$('#legend button').forEach(x=>x.classList.toggle('on',x===b))},off=()=>{delete st.dataset.focus;b.classList.remove('on')};b.onmouseenter=on;b.onmouseleave=off;b.onfocus=on;b.onblur=off;b.onclick=()=>st.dataset.focus===b.dataset.w?off():on()});
+  let f=RM?1:0,ex=RM?1:0,go=RM,t0=0,m=0,g=0,gv=0,E=1,last=performance.now(),raf=0,vis=false,drag=null,hov=-1,jd=0;
+  const tl=S.map(()=>({rx:0,ry:0,tz:0,a:0,b:0,c:0}));
+  const place=()=>{const e=ex,tilt=-22*(1-e),R=460+1340*e,anchor=-R*Math.sin(rad(tilt))+460*Math.sin(rad(-22))*(1-e),persp=1000-240*e,roll=-20*(1-e),cs=.52+1.78*e*e;
+    const H=st.clientHeight,Wd=st.clientWidth,ws=Wd<=820?1.15:H<=620?1.3:1.6,fit=Math.min(1.05,(Wd-32)/1240,.66*H/800)/ws,A=ws*(fit+(1-fit)*e);
+    ln.style.perspective=persp*A+'px';ce.style.transform=`translate(${160*Math.sin(rad(roll))*A}px,${anchor*A}px) rotateZ(${roll}deg) rotateX(${tilt}deg) scale3d(${A},${A},${A})`;
+    cards.forEach((el,i)=>{const r=((((360*i)/N+g+180)%360)+360)%360-180,n=r+180,aa=n/360,ii=cl((f-.7*aa)/.3),s=1-(1-ii)**3,l=-180+n*s,cr=R-(1-s)*aa*24,x=-Math.sin(rad(l))*cr,z=-Math.cos(rad(l))*cr,hide=z*Math.cos(rad(tilt))>=persp-70||(ex>=1&&Math.abs(r)>96);
+      el.style.transform=`translate3d(${x}px,0,${z}px) rotateY(${l}deg) scale(${cs})`;el.style.opacity=hide?0:Math.min(1,2.5*ii);el.style.visibility=hide?'hidden':'visible';const t=tl[i];el.firstElementChild.style.transform=`rotateX(${t.rx}deg) rotateY(${t.ry}deg) translateZ(${t.tz}px)`})};
+  const tick=now=>{const dt=Math.min(50,now-last);last=now;const k=Math.min(3,dt/16.67);
+    if(go&&!RM){const el=now-t0;f=cl(el/2400);if(el>2400)ex=ease(cl((el-2400)/1900))}
+    E+=((hov>=0?.2:1)-E)*Math.min(1,.08*k);if(!drag&&!RM)m+=(ex>=1?.3:.3*(.5+.5*ex)*cl((78-m)/20))*E*k;
+    if(RM)g=m;else{const s=dt/1000,F=150*(m-g)-27*gv;gv+=F*s;g+=gv*s}
+    const kk=1-Math.exp(-dt/70);tl.forEach(t=>{t.rx+=(t.a-t.rx)*kk;t.ry+=(t.b-t.ry)*kk;t.tz+=(t.c-t.tz)*kk});place();if(vis)raf=requestAnimationFrame(tick)};
+  new IntersectionObserver(([e])=>{vis=e.isIntersecting;if(vis){if(!go&&e.intersectionRatio>.35){go=true;t0=performance.now()}last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(tick)}},{threshold:[0,.35,.6]}).observe(st);
+  st.addEventListener('pointerdown',e=>{if(ex<1||(e.pointerType==='mouse'&&e.button))return;drag={x:e.clientX,m,mv:false}});
+  addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x;if(!drag.mv&&Math.abs(dx)>5){drag.mv=true;st.classList.add('dragging')}if(drag.mv)m=drag.m+.2*dx},{passive:true});
+  const up=()=>{if(drag&&drag.mv)jd=performance.now();drag=null;st.classList.remove('dragging')};addEventListener('pointerup',up);addEventListener('pointercancel',up);
+  cards.forEach((el,i)=>{el.addEventListener('mousemove',e=>{const r=el.getBoundingClientRect();Object.assign(tl[i],{a:-20*((e.clientY-r.top)/r.height-.5),b:24*((e.clientX-r.left)/r.width-.5),c:45});hov=i});
+    el.addEventListener('mouseleave',()=>{Object.assign(tl[i],{a:0,b:0,c:0});if(hov===i)hov=-1});el.addEventListener('click',()=>{if(performance.now()-jd<80)return;zoom($('img',el).src,S[i][0])})});
+  place()})();
+})();
+</script>
+</body>
+</html>

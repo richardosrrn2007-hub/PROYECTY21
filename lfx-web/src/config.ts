@@ -5,7 +5,7 @@ export const WA_TEXT =
 export const WA_VIP_TEXT =
   'Leo, quiero ser parte de la Comunidad VIP LFX y obtener la promoción limitada. ¿Cómo puedo ingresar?';
 
-const wa = (text: string) => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`;
+export const wa = (text: string) => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`;
 export const contactHref = wa(WA_TEXT);
 export const vipHref = wa(WA_VIP_TEXT);
 export const isExternal = true;

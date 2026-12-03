@@ -6,3 +6,15 @@
 #lfx-academy img, #lfx-academy video, #lfx-academy svg { display: block; max-width: 100% }
 @tailwind components;
 @tailwind utilities;
+
+/* headings speak the V12 display face */
+#lfx-academy .lfx-display{font-family:var(--display);font-weight:640;font-stretch:104%;letter-spacing:-.045em;text-transform:uppercase}
+#lfx-academy .lfx-shiny{background:linear-gradient(100deg,#d4af37 35%,#fff6d6 50%,#d4af37 65%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:lfx-shine 3s linear infinite}
+@keyframes lfx-shine{from{background-position:100% 0}to{background-position:-150% 0}}
+@media (prefers-reduced-motion:reduce){#lfx-academy .lfx-shiny{animation:none}}
+#lfx-academy .lfx-num{font-family:var(--display);font-weight:600;font-stretch:125%;letter-spacing:-.03em}
+
+/* academy hero: 4 screens, 6 s each, crossfade + slow push-in */
+.lfx-kb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;animation:lfx-kb 24s linear infinite}
+@keyframes lfx-kb{0%{opacity:0;transform:scale(1.04)}5%{opacity:1}25%{opacity:1}31%{opacity:0;transform:scale(1.16)}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.lfx-kb img{animation:none}.lfx-kb img:first-child{opacity:1}}
