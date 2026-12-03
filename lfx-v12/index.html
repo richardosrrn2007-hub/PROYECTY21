@@ -357,6 +357,7 @@ h2.hero-heading{background:none!important;-webkit-text-fill-color:#f2f2f2!import
 /* video-filled logo: the live-type letters stay for layout and readers, the canvas paints them */
 .lfx-vlogo{position:absolute;pointer-events:none;filter:drop-shadow(0 .02em .03em rgba(10,10,40,.25))}
 .ed-title .lfx-word.lfx-vid-on i{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important}
+.lfx-shot{width:auto}.lfx-shot img{display:block;max-height:86svh;max-width:94vw;border-radius:14px}
 </style></head>
   <body>
     <div id="root"></div>
@@ -796,6 +797,15 @@ ready('.ed-title .lfx-word',word=>{if(RM||word.dataset.vid)return;word.dataset.v
     requestAnimationFrame(draw)};
   document.fonts.ready.then(()=>{measure();addEventListener('resize',measure);
     new IntersectionObserver(([e])=>{if(e.isIntersecting){word.classList.add('lfx-vid-on');v.play().catch(()=>{});if(!run){run=true;t0=0;requestAnimationFrame(draw)}}else{run=false;v.pause()}},{threshold:.3}).observe(box)})});
+// Results carousel: 4 real captures from Leo's screen video, same phone frame; click opens them big
+ready('.results-sec .track',tr=>{const tpl=tr.querySelector('.phone');if(!tpl)return;
+  [['lfx-indicator','Captura del LFX Indicator: historial de una operación en XAUUSD'],['lfx-signals-1','Canal LFX Signals PRO en Telegram: seguimiento de operaciones'],['lfx-signals-2','Canal LFX Signals PRO en Telegram: TP alcanzados y nuevas entradas'],['grafico-sell','Gráfico de XAUUSD con la venta activa marcada']].forEach(([f,t])=>{
+    const b=tpl.cloneNode(true);b.setAttribute('aria-label','Ampliar: '+t);const i=b.querySelector('img');i.src='fotos/'+f+'.jpg';i.alt=t;i.loading='lazy';
+    b.onclick=e=>{e.stopPropagation();let d=document.querySelector('.lfx-shot');
+      if(!d){d=document.createElement('dialog');d.className='lfx-lightbox lfx-shot';d.innerHTML='<img alt=""><button type="button" class="lfx-glass" aria-label="Cerrar imagen">Cerrar ✕</button>';document.body.appendChild(d);
+        d.querySelector('button').onclick=()=>d.close();d.addEventListener('click',e=>{e.target===d&&d.close()})}
+      const im=d.querySelector('img');im.src=i.src;im.alt=t;d.showModal()};
+    tr.appendChild(b)})});
 })();
 </script></body>
 </html>
