@@ -446,6 +446,15 @@ main,.clean{background:radial-gradient(60% 30% at 50% 0%,rgba(255,255,255,.04),t
 .lfx-testi::-webkit-scrollbar{display:none}
 .lfx-testi figure{flex:0 0 min(340px,80vw);min-height:420px;scroll-snap-align:start;grid-column:auto!important}
 .lfx-testi blockquote{font-size:clamp(19px,1.6vw,21px)}
+/* review fixes: list instead of a 3rd card grid, fewer italic accents, no caps */
+.lfx-includes{display:block!important;max-width:1240px;margin:36px auto 0;padding:0 16px;border-top:1px solid rgba(255,255,255,.1)}
+.lfx-includes article{display:grid;grid-template-columns:minmax(200px,1fr) 2fr;gap:8px 32px;align-items:baseline;padding:22px 0;border-bottom:1px solid rgba(255,255,255,.1)}
+.lfx-includes h3{margin:0}
+.lfx-includes p{font-size:16px}
+@media(max-width:640px){.lfx-includes article{grid-template-columns:1fr;padding:18px 0}}
+.lfx-sigguide h4{margin-top:0}
+.lfx-acc:not(.lfx-about__h .lfx-acc):not(#resultados .lfx-acc){font-family:inherit!important;font-style:normal!important;font-weight:inherit!important;letter-spacing:inherit;font-variation-settings:normal}
+#senales h3{text-transform:none!important}
 </style></head>
   <body>
     <div id="root"></div>
@@ -913,13 +922,13 @@ ready('.ed-hero',hero=>{if(document.querySelector('.lfx-about'))return;const s=d
   <figcaption><b>Leo</b><span>Trader · Fundador de LFX</span><ul><li><b>47</b>clases grabadas</li><li><b>3</b>canales de señales</li><li><b>En vivo</b>cada día</li></ul></figcaption></figure></div>`;
   hero.before(s);const dn=document.querySelector('.lfx-intro__down');if(dn)dn.setAttribute('href','#inicio')});
 ready('.ring-stage',st=>{if(document.querySelector('.lfx-includes'))return;
-  const I=[['Grupo de formación','Acompañamiento y aprendizaje para desarrollar tus habilidades de trading.'],['Grupo de señales','Operaciones y oportunidades de mercado compartidas con la comunidad.'],['Academia','Más de 40 clases y contenido educativo.'],['Indicador institucional','Nuestra herramienta de análisis con resultados comprobados.'],['Comunidad de apoyo','Un espacio para aprender, compartir experiencias y avanzar junto a otros traders.']];
-  const d=document.createElement('div');d.className='lfx-includes';d.innerHTML=I.map(([t,x],i)=>`<article class="lfx-glass2"><span>${String(i+1).padStart(2,'0')}</span><h3>${t}</h3><p>${x}</p></article>`).join('');st.after(d)});
+  const I=[['Grupo de formación','3 sesiones en vivo al día: Asia, New York e Institucional.'],['Grupo de señales','3 canales: oro (XAUUSD), Forex e índices, con Stop Loss y Take Profit.'],['Academia','47 clases grabadas: Trading institucional, Scalping y Mentalidad.'],['Indicador institucional','La herramienta que Leo usa en sus análisis, disponible para los miembros.'],['Comunidad de apoyo','Grupo en Telegram para resolver dudas con Leo y con otros traders.']];
+  const d=document.createElement('div');d.className='lfx-includes';d.innerHTML=I.map(([t,x],i)=>`<article><h3>${t}</h3><p>${x}</p></article>`).join('');st.after(d)});
 ready('.tour-vid',tv=>{if(document.querySelector('.lfx-avhead'))return;const h=document.createElement('div');h.className='lfx-avhead';
   h.innerHTML='<p class="lfx-kick">La academia por dentro</p><h2 class="lfx-t">Conoce nuestra <em class="lfx-acc">academia</em></h2><p>Un recorrido de 57 segundos por la plataforma: clases, módulos y sesiones en vivo.</p>';tv.before(h)});
 ready('.signal-grid',g=>{if(document.querySelector('.lfx-sigguide'))return;
   const G=[['Coloca siempre el Stop Loss','Cada señal trae su Stop Loss. Ponlo desde el inicio, junto con la entrada.'],['Arriesga poco por operación','Calcula tu lotaje para arriesgar solo una parte pequeña de tu cuenta. La academia te enseña a hacerlo.'],['Respeta el plan de la señal','Entrada, Stop Loss y Take Profit, tal como se publican. Sin cambiar niveles por impulso.'],['Sigue las actualizaciones','En el canal se avisa cuándo mover el Stop Loss a precio de entrada o cerrar. Revísalo hasta el cierre.']];
-  const d=document.createElement('div');d.className='lfx-sigguide';d.innerHTML='<h3>Cómo usarlas correctamente</h3><div>'+G.map(([t,x],i)=>`<article class="lfx-glass2"><span>${String(i+1).padStart(2,'0')}</span><h4>${t}</h4><p>${x}</p></article>`).join('')+'</div>';g.after(d)});
+  const d=document.createElement('div');d.className='lfx-sigguide';d.innerHTML='<h3>Cómo usarlas correctamente</h3><div>'+G.map(([t,x],i)=>`<article class="lfx-glass2"><h4>${t}</h4><p>${x}</p></article>`).join('')+'</div>';g.after(d)});
 ready('.testimonials-sec .carousel figure.comment',()=>{if(document.querySelector('.lfx-testi'))return;const sec=document.querySelector('.testimonials-sec'),car=sec.querySelector('.carousel');
   const w=document.createElement('div');w.className='lfx-testi';
   w.innerHTML=[...car.querySelectorAll('figure.comment')].map(f=>`<figure class="lfx-glass2"><span class="lfx-testi__q" aria-hidden="true">“</span><blockquote>${esc(f.querySelector('blockquote').textContent.trim())}</blockquote><figcaption>${esc(f.querySelector('figcaption').textContent.trim())}</figcaption></figure>`).join('');
