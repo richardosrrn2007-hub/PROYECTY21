@@ -270,6 +270,42 @@ body.lfx-cta-visible .vip-float{opacity:0;translate:0 16px;pointer-events:none}
 .ed-gold .lfx-acc{background:none!important;-webkit-text-fill-color:#e7b744!important;color:#e7b744!important}
 .ed-gold .lfx-kick{color:#e7b744!important}
 .lfx-progress{position:fixed;left:0;top:0;height:3px;width:100%;z-index:9999;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,#fff,#2f6bff 50%,#9b30ff);pointer-events:none}
+
+/* Video first */
+.lfx-intro{position:relative;height:100svh;min-height:560px;display:flex;align-items:flex-end;overflow:hidden;background:#000;color:#fff;isolation:isolate}
+.lfx-intro video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.lfx-intro::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(0,0,0,0) 70%,rgba(0,0,0,.6))}
+.lfx-intro__in{width:100%;max-width:1326px;margin:0 auto;padding:0 clamp(16px,4vw,57px) clamp(84px,11vh,120px)}
+.lfx-intro h2{margin:14px 0 0;font-size:clamp(44px,7.5vw,112px)!important}
+.lfx-intro__play{margin-top:28px;display:inline-flex;align-items:center;gap:14px;min-height:56px;padding:0 24px 0 8px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.35);backdrop-filter:blur(8px);color:#fff;font:500 16px/1 var(--sans);cursor:pointer;transition:background .3s}
+.lfx-intro__play:hover{background:rgba(255,255,255,.12)}
+.lfx-intro__play span{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#fff;color:#000}
+.lfx-intro__play svg{width:16px;height:16px;margin-left:2px}
+.lfx-intro__down{position:absolute;right:clamp(16px,4vw,57px);bottom:28px;font:500 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#ddd;text-decoration:none;min-height:44px;display:flex;align-items:center}
+@media (max-width:760px){.lfx-intro__down{left:16px;right:auto}}
+
+/* Sonnet review fixes */
+.vip-float{width:58px!important;height:58px!important;padding:0!important;border-radius:50%!important;justify-content:center!important;gap:0!important;bottom:20px!important}
+.vip-float>span{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.lfx-t,.sc-h2,.ed-gold__cap h2,#lfx-academy h1,#lfx-academy h2{text-wrap:balance;letter-spacing:-.025em!important;word-spacing:.05em}
+.ed-gold__cap h2 br{display:none}
+.ed-gold__cap h2{max-width:12ch}
+.ed-marks li{font-size:11px!important;white-space:nowrap}
+.lfx-kb{opacity:.4;filter:blur(2px)}
+.lfx-num{font-variant-numeric:tabular-nums;display:inline-block;min-width:1.25em}
+@media (max-width:760px){.testimonials-sec .nav-btn{display:none!important}}
+.lfx-chips span:nth-child(1){--x:9%!important;--y:66%!important}.lfx-chips span:nth-child(2){--x:90%!important;--y:60%!important}.lfx-chips span:nth-child(3){--x:15%!important;--y:88%!important}.lfx-chips span:nth-child(4){--x:85%!important;--y:88%!important}
+.lfx-intro__in{padding-bottom:28px}
+.lfx-intro__play{margin:0;padding:0 26px 0 8px;min-height:64px;text-align:left}
+.lfx-intro__play b{font:600 16px/1.2 var(--sans)}.lfx-intro__play small{display:block;font:500 11px/1.4 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#cfcfd6}
+/* video uncut (16:9, as tall as the screen allows), controls in a strip below it so nothing covers the video's own text */
+.lfx-intro{height:auto;min-height:0;display:block;padding-top:min(56.25%,calc(100svh - 96px))}
+.lfx-intro video{object-fit:contain;height:auto;top:0;bottom:auto;max-height:calc(100svh - 96px);aspect-ratio:16/9;left:50%;translate:-50% 0;width:auto;max-width:100%}
+.lfx-intro__in{position:relative;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px clamp(16px,4vw,57px)}
+.lfx-intro::after{display:none}
+.lfx-intro__down{position:static}
+@media (max-width:760px){.lfx-intro{padding-top:56.25%}.lfx-intro video{width:100%;max-height:none}.lfx-intro__in{flex-direction:column;align-items:flex-start;gap:4px}}
+@media (max-width:760px){.ed-gold__cap h2{max-width:none}}
 </style></head>
   <body>
     <div id="root"></div>
@@ -614,14 +650,12 @@ function watchCtas(){io=io||new IntersectionObserver(es=>{es.forEach(e=>e.isInte
   document.querySelectorAll('a[href*="wa.me"]').forEach(a=>{if(!a.closest('.vip-float')&&!a.dataset.lfxWatched){a.dataset.lfxWatched=1;io.observe(a)}})}
 ready('.vip-float',()=>{watchCtas();setTimeout(watchCtas,2500)});
 
-// Hero: Leo's clip on the cover; tapping it opens the full 1:26 video with sound (the separate video section is gone)
-const heroVid=()=>{const plate=document.querySelector('.ed-plate');if(!plate)return setTimeout(heroVid,200);
-  if(plate.querySelector('.lfx-herovid'))return;plate.classList.add('lfx-vidplate');
-  const b=document.createElement('button');b.type='button';b.className='lfx-herovid';b.setAttribute('aria-label','Ver el video de Leo con sonido, 1 minuto 26 segundos');
-  b.innerHTML=`<span class="lfx-herovid__frame"><video src="video/lfx-hero-clip.mp4" poster="video/lfx-poster.jpg" muted loop playsinline ${RM?'':'autoplay'} preload="auto" aria-hidden="true"></video><span class="lfx-herovid__live lfx-glass">Leo · en video</span><span class="lfx-herovid__play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></span></span><span class="lfx-herovid__txt"><span>Por qué creamos la Comunidad LFX<small>Leo te lo cuenta en 1:26</small></span><i class="lfx-glass">Ver con sonido</i></span>`;
-  b.onclick=openVideo;plate.appendChild(b);
-};
-heroVid();
+// Video first: Leo's video opens the page, full screen; tap to watch the full 1:26 with sound
+ready('.ed-hero',hero=>{if(document.querySelector('.lfx-intro'))return;
+  const s=document.createElement('section');s.className='lfx-intro';s.setAttribute('aria-label','Video de presentación');
+  s.innerHTML=`<video src="video/lfx-intro-loop.mp4" poster="video/lfx-poster.jpg" muted loop playsinline ${RM?'':'autoplay'} preload="auto" aria-hidden="true"></video>
+  <div class="lfx-intro__in"><button type="button" class="lfx-intro__play"><span><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></span><b>Por qué creamos LFX<small>Leo · 1:26 · ver con sonido</small></b></button><a class="lfx-intro__down" href="#top">Baja y conoce LFX <span aria-hidden="true">↓</span></a></div>`;
+  s.querySelector('button').onclick=openVideo;hero.before(s)});
 function openVideo(){let d=document.querySelector('.lfx-lightbox');
   if(!d){d=document.createElement('dialog');d.className='lfx-lightbox';d.setAttribute('aria-label','Video de Leo');
     d.innerHTML='<video src="video/lfx-presentacion.mp4" poster="video/lfx-poster.jpg" controls playsinline preload="metadata"></video><button type="button" class="lfx-glass" aria-label="Cerrar video">Cerrar ✕</button>';
@@ -663,6 +697,7 @@ const ACC={'Resultados reales':'reales','Alumnos':'con un plan','Lo que hay dent
 const accent=()=>document.querySelectorAll('h2').forEach(h=>{if(h.dataset.lfxAcc)return;const t=h.textContent.replace(/\s+/g,' ').trim();const k=Object.keys(ACC).find(k=>t.startsWith(k));if(!k)return;h.dataset.lfxAcc=1;h.classList.add('lfx-t');
   const w=document.createTreeWalker(h,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const i=n.data.indexOf(ACC[k]);if(i<0)continue;const r=document.createRange();r.setStart(n,i);r.setEnd(n,i+ACC[k].length);const em=document.createElement('em');em.className='lfx-acc';r.surroundContents(em);break}
   const k2=h.previousElementSibling;if(k2&&k2.textContent.trim().length<40&&!k2.querySelector('h1,h2,img,video'))k2.classList.add('lfx-kick')});
+document.querySelectorAll('body *').forEach(e=>{if(e.children.length===0&&/^\d\d · /.test(e.textContent.trim())&&e.textContent.length<40)e.classList.add('lfx-kick')});
 accent();setTimeout(accent,1500);setTimeout(accent,4000);
 // chromatic scroll: accent colours follow the logo from top to bottom
 {const C=[[255,255,255],[47,107,255],[155,48,255]],mix=t=>{t=Math.min(1,Math.max(0,t))*2;const i=Math.min(1,Math.floor(t)),f=t-i;return 'rgb('+C[i].map((v,k)=>Math.round(v+(C[i+1][k]-v)*f)).join(',')+')'};
