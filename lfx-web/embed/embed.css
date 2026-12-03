@@ -1,0 +1,8 @@
+/* Scoped stand-in for Tailwind's preflight: the host page has its own styles. */
+#lfx-academy *, #lfx-academy *::before, #lfx-academy *::after { box-sizing: border-box; border: 0 solid; margin: 0; padding: 0 }
+#lfx-academy ol { list-style: none }
+#lfx-academy a { color: inherit; text-decoration: none }
+#lfx-academy button { background: none; font: inherit; color: inherit; cursor: pointer }
+#lfx-academy img, #lfx-academy video, #lfx-academy svg { display: block; max-width: 100% }
+@tailwind components;
+@tailwind utilities;

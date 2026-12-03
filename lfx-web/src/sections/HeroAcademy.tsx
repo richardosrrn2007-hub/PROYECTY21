@@ -5,9 +5,9 @@ import { contactHref } from '../config';
 /* Full-screen hero for LFX Academy: looping background video, word-by-word blur headline,
    liquid-glass CTA and the risk notice. With reduced motion: poster only, no animation. */
 
-// Put the loop in public/video/. Until it exists the poster is what shows.
-const VIDEO_SRC = './video/hero-velas.mp4';
-const POSTER = './video/poster.jpg';
+// 14 s muted cut (38–52 s) of Leo's academy walkthrough, as the background loop.
+const VIDEO_SRC = './video/lfx-academia-loop.mp4';
+const POSTER = './video/lfx-academia-loop.jpg';
 
 const TITLE = 'Aprende a leer el mercado como las instituciones. Sin promesas, con método.';
 
